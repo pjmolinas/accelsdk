@@ -54,9 +54,8 @@ second joystick is W A S D with F as the trigger.
    tools/accel build examples/catch
    ```
 
-The result is `examples/catch/build/catch-a8picocart.uf2`. For other boards add `-b pico2` or
-`-b accel_pcb`. **Read [Hardware](hardware.md) before you flash**: the wrong board's firmware can
-make two outputs fight each other.
+The result is `examples/catch/build/catch-a8picocart.uf2`. **Read [Hardware](hardware.md)
+before you flash.**
 
 ## 4. Your own game
 

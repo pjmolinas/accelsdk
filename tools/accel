@@ -8,7 +8,6 @@ CACHE = SDK / 'build'
 ATARI800_REPO = 'https://github.com/atari800/atari800'
 ATARI800_COMMIT = '98cc2dc749867c9c7317a0271ba062a6c797f886'
 BOOTROM_URL = 'https://raw.githubusercontent.com/wokwi/rp2040js/v1.4.2/demo/bootrom.ts'
-BOARDS = {'a8picocart': 'rp2040', 'pico2': 'rp2350-arm-s', 'accel_pcb': 'rp2350-arm-s'}
 CFLAGS = ['-std=gnu11', '-O2', '-Wall', '-Wno-unused-function']
 
 
@@ -130,12 +129,11 @@ def pico_env():
             fail(f'{tool} is not in PATH (see docs/getting-started.md)')
 
 
-def firmware(g, folder, board, defs=()):
+def firmware(g, folder, defs=()):
     pico_env()
     b = g.build / folder
     quiet = dict(stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    run(['cmake', '-S', SDK / 'cmake/game', '-B', b, f'-DPICO_BOARD={board}', f'-DPICO_PLATFORM={BOARDS[board]}',
-         f'-DACCEL_GAME_DIR={g.dir}', f'-DACCEL_GAME_NAME={g.name}', *defs], **quiet)
+    run(['cmake', '-S', SDK / 'cmake/game', '-B', b, f'-DACCEL_GAME_DIR={g.dir}', f'-DACCEL_GAME_NAME={g.name}', *defs], **quiet)
     for old in b.glob(f'{g.name}.elf'):
         old.unlink()                                       # relink, to always show memory usage
     r = run(['cmake', '--build', b, '--parallel', os.environ.get('CMAKE_BUILD_PARALLEL_LEVEL') or os.cpu_count() or 2], **quiet)
@@ -148,8 +146,8 @@ def firmware(g, folder, board, defs=()):
 
 def cmd_build(a):
     g = Game(a.game)
-    b, ram = firmware(g, a.board, a.board)
-    uf2 = g.build / f'{g.name}-{a.board}.uf2'              # the board is in the name on purpose
+    b, ram = firmware(g, 'a8picocart')
+    uf2 = g.build / f'{g.name}-a8picocart.uf2'
     shutil.copyfile(b / f'{g.name}.uf2', uf2)
     print(f'{uf2}\n{ram or ""}')
     return uf2
@@ -172,7 +170,7 @@ def cmd_bench(a):
     g = Game(a.game)
     (g.build / 'bench').mkdir(exist_ok=True)
     (g.build / 'bench/bench_config.h').write_text(f'#define BENCH_FRAMES {a.frames}\n#define BENCH_SCRIPT "{a.script}"\n')
-    b, _ = firmware(g, 'bench', 'a8picocart', ['-DACCEL_BENCH=1'])
+    b, _ = firmware(g, 'bench', ['-DACCEL_BENCH=1'])
     out = run([node, js / 'run.mjs', b / f'{g.name}.bin', CACHE / 'bootrom.ts'], capture_output=True, text=True).stdout
     m = re.search(r'hz=(\d+) update=(\d+) render=(\d+) worst=(\d+) frame=(\d+)', out)
     if not m:
@@ -268,8 +266,7 @@ def main():
     s.add_argument('--frames', metavar='DIR', help='also save every frame (.ppm) and the sound (.wav)')
     for name, func, text in (('build', cmd_build, 'build the cartridge firmware (.uf2)'),
                              ('flash', cmd_flash, 'build and load it with picotool (cartridge in BOOTSEL mode)')):
-        s = game(add(name, func, text), script=False)
-        s.add_argument('-b', '--board', choices=BOARDS, default='a8picocart')
+        game(add(name, func, text), script=False)
     s = game(add('bench', cmd_bench, 'measure frame times on a simulated RP2040'))
     s.add_argument('-n', '--frames', type=int, default=120)
     s = add('setup', cmd_setup, 'download and build an optional tool')

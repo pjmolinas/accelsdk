@@ -4,8 +4,8 @@ Make games for the Atari 800XL with a Raspberry Pi Pico in the cartridge slot as
 accelerator. You write C. The Pico draws every frame, and ANTIC shows it straight from the
 cartridge at up to 60 frames per second. No 6502 assembly required.
 
-It runs on the [A8PicoCart](https://github.com/robinhedwards/A8PicoCart), the multicart by Robin Edwards that you can
-build at home. This SDK is a separate project that uses it as its main board.
+It runs on the [A8PicoCart](https://github.com/robinhedwards/A8PicoCart), the multicart by Robin
+Edwards that you can build at home. This SDK is a separate project with its own firmware.
 
 | ![Hello](docs/img/hello.png) | ![Catch](docs/img/catch.png) | ![Sky Clash](docs/img/sky_clash.png) |
 |---|---|---|
@@ -52,19 +52,17 @@ building the cartridge firmware.
 | [API reference](docs/api.md) | Every function of the library |
 | [Tools](docs/tools.md) | The `accel` command and its options |
 | [Performance and limits](docs/performance.md) | What fits in a frame and in memory |
-| [Hardware](docs/hardware.md) | Boards, flashing and what to do with a black screen |
+| [Hardware](docs/hardware.md) | The cartridge, flashing and what to do with a black screen |
 | [Protocol](docs/protocol.md) | How it works inside, and how to drive ANTIC yourself |
 | [Contributing](CONTRIBUTING.md) | Tests and rules for changes |
 
 ## Status
 
-This is an early version: the API can still change. Only NTSC machines are supported.
+This is an early version: the API can still change. Only NTSC machines and the
+[A8PicoCart](https://github.com/robinhedwards/A8PicoCart) are supported.
 
-| Board | Chip | Status |
-|---|---|---|
-| [A8PicoCart](https://github.com/robinhedwards/A8PicoCart) | RP2040 | The BIOS and bus loop have run on a real 800XL. The SDK's own builds have only been tested in emulation so far |
-| An RP2350 clone with the same pins as the A8PicoCart's Pico | RP2350 | Builds, not tested on hardware |
-| ACCEL board (`accel_pcb`) | RP2350 | Builds, not tested on hardware |
+The BIOS and the bus loop have run on a real 800XL. The SDK's own builds have only been tested in
+emulation so far.
 
 ## License
 

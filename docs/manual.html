@@ -65,7 +65,7 @@ nav a{display:block;min-height:0;padding:6px 0;font-weight:700}nav .sub{display:
 <p>Runs on the <a href="https://github.com/robinhedwards/A8PicoCart">A8PicoCart</a> by Robin Edwards. <a href="#getting-started">Start here</a></p></div>
 </header>
 <div class="page">
-<nav aria-label="Contents"><a href="#overview">Overview</a><a class="sub" href="#overview-what-you-get">What you get</a><a class="sub" href="#overview-status">Status</a><a class="sub" href="#overview-license">License</a><a href="#getting-started">Getting started</a><a class="sub" href="#getting-started-1-see-a-frame">1. See a frame</a><a class="sub" href="#getting-started-2-play">2. Play</a><a class="sub" href="#getting-started-3-build-for-the-cartridge">3. Build for the cartridge</a><a class="sub" href="#getting-started-4-your-own-game">4. Your own game</a><a href="#tutorial">Tutorial</a><a class="sub" href="#tutorial-step-1-a-picture-that-moves">Step 1: a picture that moves</a><a class="sub" href="#tutorial-step-2-something-to-catch">Step 2: something to catch</a><a class="sub" href="#tutorial-step-3-a-real-game">Step 3: a real game</a><a class="sub" href="#tutorial-on-to-the-real-thing">On to the real thing</a><a href="#api">API reference</a><a class="sub" href="#api-the-game">The game</a><a class="sub" href="#api-video">Video</a><a class="sub" href="#api-input">Input</a><a class="sub" href="#api-sound">Sound</a><a class="sub" href="#api-keeping-things-in-flash">Keeping things in flash</a><a href="#colors">Colors</a><a href="#tools">Tools</a><a class="sub" href="#tools-scripted-input">Scripted input</a><a class="sub" href="#tools-shot">shot</a><a class="sub" href="#tools-check">check</a><a class="sub" href="#tools-play-and-render-time">play and render time</a><a class="sub" href="#tools-bench">bench</a><a class="sub" href="#tools-environment-variables">Environment variables</a><a href="#performance">Performance</a><a class="sub" href="#performance-time">Time</a><a class="sub" href="#performance-memory">Memory</a><a class="sub" href="#performance-what-the-platform-cannot-do">What the platform cannot do</a><a href="#hardware">Hardware</a><a class="sub" href="#hardware-boards">Boards</a><a class="sub" href="#hardware-flashing">Flashing</a><a class="sub" href="#hardware-the-screen-stays-black">The screen stays black</a><a href="#protocol">Protocol</a><a class="sub" href="#protocol-the-window-a000-bfff">The window: $A000-$BFFF</a><a class="sub" href="#protocol-frame-page">Frame page</a><a class="sub" href="#protocol-registers-d5xx">Registers: $D5xx</a><a class="sub" href="#protocol-example-without-the-library">Example without the library</a><a class="sub" href="#protocol-changing-the-protocol">Changing the protocol</a><a href="#contributing">Contributing</a><a class="sub" href="#contributing-tests">Tests</a><a class="sub" href="#contributing-manual">Manual</a><a class="sub" href="#contributing-layout">Layout</a><a class="sub" href="#contributing-rules">Rules</a><a href="#listings">Listings</a><a class="sub" href="#listing-hello">examples/hello/main.c</a><a class="sub" href="#listing-catch">examples/catch/main.c</a></nav>
+<nav aria-label="Contents"><a href="#overview">Overview</a><a class="sub" href="#overview-what-you-get">What you get</a><a class="sub" href="#overview-status">Status</a><a class="sub" href="#overview-license">License</a><a href="#getting-started">Getting started</a><a class="sub" href="#getting-started-1-see-a-frame">1. See a frame</a><a class="sub" href="#getting-started-2-play">2. Play</a><a class="sub" href="#getting-started-3-build-for-the-cartridge">3. Build for the cartridge</a><a class="sub" href="#getting-started-4-your-own-game">4. Your own game</a><a href="#tutorial">Tutorial</a><a class="sub" href="#tutorial-step-1-a-picture-that-moves">Step 1: a picture that moves</a><a class="sub" href="#tutorial-step-2-something-to-catch">Step 2: something to catch</a><a class="sub" href="#tutorial-step-3-a-real-game">Step 3: a real game</a><a class="sub" href="#tutorial-on-to-the-real-thing">On to the real thing</a><a href="#api">API reference</a><a class="sub" href="#api-the-game">The game</a><a class="sub" href="#api-video">Video</a><a class="sub" href="#api-input">Input</a><a class="sub" href="#api-sound">Sound</a><a class="sub" href="#api-keeping-things-in-flash">Keeping things in flash</a><a href="#colors">Colors</a><a href="#tools">Tools</a><a class="sub" href="#tools-scripted-input">Scripted input</a><a class="sub" href="#tools-shot">shot</a><a class="sub" href="#tools-check">check</a><a class="sub" href="#tools-play-and-render-time">play and render time</a><a class="sub" href="#tools-bench">bench</a><a class="sub" href="#tools-environment-variables">Environment variables</a><a href="#performance">Performance</a><a class="sub" href="#performance-time">Time</a><a class="sub" href="#performance-memory">Memory</a><a class="sub" href="#performance-what-the-platform-cannot-do">What the platform cannot do</a><a href="#hardware">Hardware</a><a class="sub" href="#hardware-the-a8picocart">The A8PicoCart</a><a class="sub" href="#hardware-flashing">Flashing</a><a class="sub" href="#hardware-the-screen-stays-black">The screen stays black</a><a href="#protocol">Protocol</a><a class="sub" href="#protocol-the-window-a000-bfff">The window: $A000-$BFFF</a><a class="sub" href="#protocol-frame-page">Frame page</a><a class="sub" href="#protocol-registers-d5xx">Registers: $D5xx</a><a class="sub" href="#protocol-example-without-the-library">Example without the library</a><a class="sub" href="#protocol-changing-the-protocol">Changing the protocol</a><a href="#contributing">Contributing</a><a class="sub" href="#contributing-tests">Tests</a><a class="sub" href="#contributing-manual">Manual</a><a class="sub" href="#contributing-layout">Layout</a><a class="sub" href="#contributing-rules">Rules</a><a href="#listings">Listings</a><a class="sub" href="#listing-hello">examples/hello/main.c</a><a class="sub" href="#listing-catch">examples/catch/main.c</a></nav>
 <main><section id="overview"><h2>Overview</h2>
 <div class="shots"><figure><img alt="Screenshot of hello" width="640" height="448" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHACAIAAAC9H06FAAAHOklEQVR42u3dwREBQRBAUTFIQgSyEIAsBCALAchCLqqIw8HBisAB2zPdO0+9o1pdY+0/dVmtdzcAoLGVIwAAAQYAAQYABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAEGAAQYAAQYABBgABBgAECAAUCAAQABBgABBgABBgAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYAAQYABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAEGAAQYAAQYABBgABBgAECAAUCAAQABBgABBgABBgAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYAAQYABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAEGAAQYAAQYABBgABBgAECAAUCACfb88Ip+/7evueaJPp/qn5tt/uj7J9v8Vc4HAUaABViABViABRgBFmABFmABRoARYAEWYAEWYAFGgAVYgAVYgBFgBFiABViABViAGTPAVUKV7frZHqC95u91nSq/F6EVYARYgAVYgAUYAUaABViABRgBRoAFWIAFWIARYAEWYAEWYAFGgBFgARZgARZgBHjMAEevCVV50AiwNaHM978AI8ACLMACLMACjAAjwAIswAIswAKMAAuwAAuwACPACLAAC7AAI8AIsAALsAALMAIswNaQBNgakjUkBBgBFmABFmABRoAFWIAFWIAFGAFGgAVYgAVYgBFgARZgARZgAUaAEWABFmABFmABRoCzrXlku371B6gA53x/r/UnBBgBFmABFmABFmAEWIAFWIAFGAFGgAVYgAVYgAUYARZgARZgAUaABViABViABRgBBgAEGAAEGAAQYAAQYAAQYABAgAFAgAEAAQYAAQYABBgABBgAEGAAEGAAEGAAQIABQIABAAEGAAEGAAQYAAQYABBgABBgABBgAECAAUCAAYA5Arw9vACAxgQYAAQYAAQYABBgABBgAECAAUCAAQABBgABBgAEGAAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYABBgABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAQYAAQYAAQYABBgABBgAECAAUCAAQABBgABBgAEGAAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYABBgABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAQYAAQYAAQYABBgABBgAECAAUCAAQABBgABBgAEGAAEGAAEGAAQYAAQYABAgAFAgAEAAQaAKgHenyYAoDEBBgABBgABBgAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYAAQYABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAEGAAQYAAQYABBgABBgAECAAUCAAQABBgABBgABBgAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYAAQYABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAEGoI37Y9OFkxdgAAEWYAEGQIARYAABFmABBkCAEWAAARZgAQYgZ2iFWYABBFiAEWAAARZgAQYQYAEWYAAEGAEGEGABFmAAlhFaYRZgAAEWYAEGQIAFWIABBFiABRgAAUaAAQRYgAUYgN8CHB3y6DkRYAABFmABBhBgAUaAAQRYgAUYQIAFGAEGEGAB7hvg42UC4E9LXUPyzcYRYAABFmABBhBgARZgAAQYAQYQYAEWYAAEGAEGyBngbMGea34EGECABViAAQRYgBFgAAEWYAEGEGABRoABBFiABRhgtDUkcyLAAAIswAIMIMDmFGAABBgBBhBgARZgAAQYAQZYRpj96YIAAyDACDCAAAuwAAMgwAgwgAALsAADIMAIMIAwC60AAyDACDCAACPAAAIswAIMgAAjwAACLMACDAAIMAAIMAAgwAAgwACAAAOAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAgAADgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwACDAACDAAIMAAIMAAgwAAgwACAAAOAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAgAADQJ4An68TANCYAAOAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAgAADgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwACDAACDAAIMAAIMAAgwAAgwACAAAOAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAgAADgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwACDAACDAAIMAAIMAAgwAAgwACAAAOAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAgAADgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwACDAACDAAIMAAIMAAgwAAgwACAAAOAAAOAADsCABBgABBgAECAAUCAAQABBgABBgAEGAAEGAAQYAAQYAAQYABAgAFAgAEAAQYAAQYABBgABBgAEGAAEGAAGMgbZ5jiydVdX54AAAAASUVORK5CYII="><figcaption><strong>hello</strong>. The template for new games</figcaption></figure><figure><img alt="Screenshot of catch" width="640" height="448" src="data:image/png;base64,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"><figcaption><strong>catch</strong>. The game of the tutorial</figcaption></figure><figure><img alt="Screenshot of sky_clash" width="640" height="448" src="data:image/png;base64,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"><figcaption><strong>sky_clash</strong>. Polygon fighters for one or two players</figcaption></figure></div><h3 id="overview-what-you-get">What you get</h3>
 <ul>
@@ -77,33 +77,10 @@ color splits, sprites, polygons, text, sound and input.</li>
 <li><strong>Examples</strong> and <strong>documentation</strong>.</li>
 </ul>
 <h3 id="overview-status">Status</h3>
-<p>This is an early version: the API can still change. Only NTSC machines are supported.</p>
-<table class="stack">
-<thead>
-<tr>
-<th>Board</th>
-<th>Chip</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="https://github.com/robinhedwards/A8PicoCart">A8PicoCart</a></td>
-<td data-l="Chip">RP2040</td>
-<td data-l="Status">The BIOS and bus loop have run on a real 800XL. The SDK's own builds have only been tested in emulation so far</td>
-</tr>
-<tr>
-<td>An RP2350 clone with the same pins as the A8PicoCart's Pico</td>
-<td data-l="Chip">RP2350</td>
-<td data-l="Status">Builds, not tested on hardware</td>
-</tr>
-<tr>
-<td>ACCEL board (<code>accel_pcb</code>)</td>
-<td data-l="Chip">RP2350</td>
-<td data-l="Status">Builds, not tested on hardware</td>
-</tr>
-</tbody>
-</table>
+<p>This is an early version: the API can still change. Only NTSC machines and the
+<a href="https://github.com/robinhedwards/A8PicoCart">A8PicoCart</a> are supported.</p>
+<p>The BIOS and the bus loop have run on a real 800XL. The SDK's own builds have only been tested in
+emulation so far.</p>
 <h3 id="overview-license">License</h3>
 <p>MIT (see LICENSE), including for the firmware of the games you make. The exception is
 <code>emulator/</code>, a development tool that links with atari800 and is under the
@@ -168,9 +145,8 @@ export PICO_SDK_PATH=~/pico-sdk</code></pre><button type="button">Copy</button><
 <li><p>Build:</p>
 <div class="box"><pre><code>tools/accel build examples/catch</code></pre><button type="button">Copy</button></div></li>
 </ol>
-<p>The result is <code>examples/catch/build/catch-a8picocart.uf2</code>. For other boards add <code>-b pico2</code> or
-<code>-b accel_pcb</code>. <strong>Read <a href="#hardware">Hardware</a> before you flash</strong>: the wrong board's firmware can
-make two outputs fight each other.</p>
+<p>The result is <code>examples/catch/build/catch-a8picocart.uf2</code>. <strong>Read <a href="#hardware">Hardware</a>
+before you flash.</strong></p>
 <h3 id="getting-started-4-your-own-game">4. Your own game</h3>
 <div class="box"><pre><code>tools/accel new ../my_game</code></pre><button type="button">Copy</button></div>
 <p>A game is a folder with <code>.c</code> files (at the top level or in <code>src/</code>), and exactly one of them
@@ -693,7 +669,7 @@ folder inside the game.</p>
 </tr>
 <tr>
 <td><code>build &lt;game&gt;</code></td>
-<td>Builds <code>&lt;game&gt;-&lt;board&gt;.uf2</code> and shows the RAM used</td>
+<td>Builds <code>&lt;game&gt;-a8picocart.uf2</code> and shows the RAM used</td>
 </tr>
 <tr>
 <td><code>flash &lt;game&gt;</code></td>
@@ -835,27 +811,7 @@ than a few big ones.</li>
 the first frame.</li>
 </ul>
 <h3 id="performance-memory">Memory</h3>
-<table class="stack">
-<thead>
-<tr>
-<th></th>
-<th>RP2040</th>
-<th>RP2350</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>RAM</td>
-<td data-l="RP2040">264 KB</td>
-<td data-l="RP2350">520 KB</td>
-</tr>
-<tr>
-<td>Used by <code>hello</code>, all included</td>
-<td data-l="RP2040">62 KB</td>
-<td data-l="RP2350">62 KB</td>
-</tr>
-</tbody>
-</table>
+<p>The RP2040 has 264 KB of RAM. The <code>hello</code> example uses 62 KB, all included.</p>
 <p>About 46 KB of that are the image and the two windows. Code counts as well, because it runs from
 RAM. <code>tools/accel build</code> prints the total. Move large tables to flash with <code>ACCEL_FLASH_DATA</code>.</p>
 <h3 id="performance-what-the-platform-cannot-do">What the platform cannot do</h3>
@@ -872,49 +828,18 @@ graphics or character sets to a full image requires your own layout
 </ul>
 </section>
 <section id="hardware"><h2>Hardware</h2>
-<h3 id="hardware-boards">Boards</h3>
-<table class="stack">
-<thead>
-<tr>
-<th><code>-b</code></th>
-<th>Board</th>
-<th>Chip</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>a8picocart</code> (default)</td>
-<td data-l="Board"><a href="https://github.com/robinhedwards/A8PicoCart">A8PicoCart</a>, with its "purple" Pico clone</td>
-<td data-l="Chip">RP2040</td>
-</tr>
-<tr>
-<td><code>pico2</code></td>
-<td data-l="Board">An A8PicoCart with an RP2350 clone that has the same pins as the purple one</td>
-<td data-l="Chip">RP2350</td>
-</tr>
-<tr>
-<td><code>accel_pcb</code></td>
-<td data-l="Board">ACCEL board: a standard Pico 2 behind 74LVC buffers</td>
-<td data-l="Chip">RP2350</td>
-</tr>
-</tbody>
-</table>
+<h3 id="hardware-the-a8picocart">The A8PicoCart</h3>
+<p>The SDK builds for the <a href="https://github.com/robinhedwards/A8PicoCart">A8PicoCart</a>, a cartridge
+designed by Robin Edwards around a "purple" Raspberry Pi Pico clone (RP2040). Its repository has
+what you need to build one: board and case files, assembly notes, which Pico clone to buy, its
+manual and the original multicart firmware, which you will need to go back.</p>
 <blockquote>
-<p><strong>Never flash one board's firmware onto another.</strong> The A8PicoCart build drives GP26 and GP27.
-On the ACCEL board those pins receive R/W and /S5 from a buffer: two outputs would fight each
-other and could be damaged. The board is in the file name for this reason.</p>
-</blockquote>
-<blockquote>
-<p><strong>Do not put an official Raspberry Pi Pico or Pico 2 in an A8PicoCart.</strong> It fits, but some pins
-have other functions (the cartridge needs GP23-GP25, which the official boards do not expose), and
-it can damage the Pico and the Atari. The official Pico 2 is only for the ACCEL board.</p>
+<p><strong>Do not put an official Raspberry Pi Pico in it.</strong> It fits, but some pins have other functions
+(the cartridge needs GP23-GP25, which the official board does not expose), and it can damage the
+Pico and the Atari.</p>
 </blockquote>
 <p>The pins are in <code>core/pinout.h</code>. See the <a href="#overview-status">README</a> for what
 has been tested on real hardware.</p>
-<h4 id="hardware-the-a8picocart">The A8PicoCart</h4>
-<p>It was designed by Robin Edwards. The <a href="https://github.com/robinhedwards/A8PicoCart">A8PicoCart repository</a>
-has what you need to build one: board and case files, assembly notes, which Pico clone to buy, its
-manual and the original multicart firmware, which you will need to go back.</p>
 <h3 id="hardware-flashing">Flashing</h3>
 <blockquote>
 <p><strong>Never have the cartridge connected to USB and to the Atari at the same time.</strong> It can damage both
@@ -925,14 +850,13 @@ back you flash the original <code>.uf2</code>, so <strong>keep a copy of it, and
 cartridge's drive, before you start</strong>.</p>
 <ol type="1">
 <li>Turn off the Atari and take the cartridge out.</li>
-<li>Hold BOOTSEL while you connect the USB cable. A drive called <code>RPI-RP2</code> appears (<code>RP2350</code> with
-that chip). Once an ACCEL game is installed, connecting USB with the cartridge out of the Atari is
-enough.</li>
+<li>Hold BOOTSEL while you connect the USB cable. A drive called <code>RPI-RP2</code> appears. Once
+an ACCEL game is installed, connecting USB with the cartridge out of the Atari is enough.</li>
 <li>Run <code>tools/accel flash my_game</code>, or copy the <code>.uf2</code> to the drive.</li>
 <li>Disconnect USB, insert the cartridge with the Atari off, and turn it on.</li>
 </ol>
 <p>If copying the file seems to fail, check with <code>picotool verify my_game-a8picocart.uf2</code> before you
-blame the file: some systems report an error when the board restarts by itself.</p>
+blame the file: some systems report an error when the cartridge restarts by itself.</p>
 <h3 id="hardware-the-screen-stays-black">The screen stays black</h3>
 <p>Until the first frame arrives, the Atari shows a text screen that tells how far it got. With a
 game that works it is gone almost at once.</p>
@@ -1230,7 +1154,7 @@ change the picture or the sound, look at the result with <code>tools/accel shot<
 <h3 id="contributing-rules">Rules</h3>
 <ul>
 <li><strong><code>bus_loop</code> in <code>core/main.c</code> is timing critical.</strong> Changes to it, to the pins or to the BIOS must
-be tried on a real Atari. Say which machine and board you used.</li>
+be tried on a real Atari. Say which machine you used.</li>
 <li>Library functions must not allocate memory or use floats per pixel.</li>
 <li>Everything that a game can see is documented in its header and in <code>docs/api.md</code>.</li>
 <li>C11, four spaces, English names and comments. NTSC only.</li>
@@ -1422,7 +1346,7 @@ const AccelGame accel_game = { "Catch", init, update, render };
 </code></pre><button type="button">Copy</button></div></details></section>
 </main>
 </div>
-<footer><p>ACCEL SDK. MIT license; the emulator folder is GPL. Main board: <a href="https://github.com/robinhedwards/A8PicoCart">github.com/robinhedwards/A8PicoCart</a></p></footer>
+<footer><p>ACCEL SDK. MIT license; the emulator folder is GPL. Runs on the A8PicoCart: <a href="https://github.com/robinhedwards/A8PicoCart">github.com/robinhedwards/A8PicoCart</a></p></footer>
 <script>
 {
 const DATA = {"colors": ["#000695", "#fafafa", "#dcf627", "#ad1e34", "#7c5000", "#006400"], "sky": ["#000695", "#0029b8", "#124cdb", "#356ffe", "#5892ff", "#7bb5ff"], "grass": "#14aa25", "apple": {"w": 6, "art": "...5...3333.313333333333333333.3333."}, "basket": {"w": 14, "art": "444444444444444242424242424444242424242424.424242424244..442424242424...4444444444.."}, "palette": ["#050505", "#282828", "#4b4b4b", "#6e6e6e", "#919191", "#b4b4b4", "#d7d7d7", "#fafafa", "#0a2500", "#2d4800", "#506b00", "#738e00", "#96b100", "#b9d304", "#dcf627", "#ffff4a", "#360a00", "#592d00", "#7c5000", "#9f7300", "#c29600", "#e5b91b", "#ffdc3e", "#ffff61", "#570000", "#7a1100", "#9d3400", "#c0570c", "#e37a2f", "#ff9d52", "#ffc074", "#ffe397", "#670000", "#8a0011", "#ad1e34", "#d04157", "#f3647a", "#ff879d", "#ffa9c0", "#ffcce3", "#63003e", "#860061", "#a81084", "#cb33a7", "#ee56ca", "#ff79ed", "#ff9cff", "#ffbfff", "#4a0083", "#6d00a6", "#900fc9", "#b332ec", "#d655ff", "#f978ff", "#ff9bff", "#ffbeff", "#2400ad", "#4700d0", "#6a1bf2", "#8d3eff", "#b061ff", "#d384ff", "#f5a7ff", "#ffcaff", "#0000b3", "#190ed6", "#3c31f9", "#5f54ff", "#8277ff", "#a59aff", "#c8bdff", "#ebe0ff", "#000695", "#0029b8", "#124cdb", "#356ffe", "#5892ff", "#7bb5ff", "#9ed8ff", "#c1fbff", "#002159", "#00447c", "#00679f", "#178ac2", "#3aade5", "#5dd0ff", "#80f3ff", "#a3ffff", "#00360b", "#00592e", "#007c51", "#0b9f74", "#2ec297", "#51e5ba", "#74ffdd", "#97ffff", "#004100", "#006400", "#008702", "#14aa25", "#37cd48", "#5af06b", "#7dff8e", "#a0ffb1", "#003f00", "#006200", "#0d8500", "#30a800", "#53cb08", "#76ee2b", "#99ff4e", "#bcff71", "#003100", "#135400", "#367700", "#599a00", "#7cbd00", "#9fe008", "#c2ff2b", "#e4ff4e", "#1d1a00", "#403d00", "#636000", "#868300", "#a9a600", "#ccc909", "#efec2c", "#ffff4f"]};

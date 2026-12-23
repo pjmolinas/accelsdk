@@ -6,11 +6,9 @@
 #   accel_sdk_init()
 #   accel_add_game(my_game main.c level.c)
 #
-# PICO_BOARD: a8picocart (default), pico2 or accel_pcb. Requires PICO_SDK_PATH.
+# Builds for the A8PicoCart. Requires PICO_SDK_PATH.
 get_filename_component(ACCEL_SDK_ROOT ${CMAKE_CURRENT_LIST_DIR}/.. ABSOLUTE)
-if(NOT PICO_BOARD)
-  set(PICO_BOARD a8picocart)
-endif()
+set(PICO_BOARD a8picocart)
 list(APPEND PICO_BOARD_HEADER_DIRS ${ACCEL_SDK_ROOT}/core/boards)
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)          # the bus loop needs optimization

@@ -10,7 +10,7 @@ folder inside the game.
 | `play <game>` | Opens a window with the game on an emulated 800XL |
 | `check <game>` | Compares every frame on the emulated Atari with the ideal picture |
 | `bench <game>` | Measures frame times on a simulated RP2040 |
-| `build <game>` | Builds `<game>-<board>.uf2` and shows the RAM used |
+| `build <game>` | Builds `<game>-a8picocart.uf2` and shows the RAM used |
 | `flash <game>` | Builds and loads it with picotool |
 | `setup emulator`, `setup bench` | Downloads and prepares the optional tools |
 | `doctor` | Shows which requirements are installed |

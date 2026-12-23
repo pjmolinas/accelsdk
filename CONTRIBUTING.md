@@ -31,7 +31,7 @@ change the picture or the sound, look at the result with `tools/accel shot` and 
 ## Rules
 
 - **`bus_loop` in `core/main.c` is timing critical.** Changes to it, to the pins or to the BIOS must
-  be tried on a real Atari. Say which machine and board you used.
+  be tried on a real Atari. Say which machine you used.
 - Library functions must not allocate memory or use floats per pixel.
 - Everything that a game can see is documented in its header and in `docs/api.md`.
 - C11, four spaces, English names and comments. NTSC only.

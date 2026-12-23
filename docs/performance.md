@@ -29,10 +29,7 @@ Where time goes, and what to do:
 
 ## Memory
 
-| | RP2040 | RP2350 |
-|---|---|---|
-| RAM | 264 KB | 520 KB |
-| Used by `hello`, all included | 62 KB | 62 KB |
+The RP2040 has 264 KB of RAM. The `hello` example uses 62 KB, all included.
 
 About 46 KB of that are the image and the two windows. Code counts as well, because it runs from
 RAM. `tools/accel build` prints the total. Move large tables to flash with `ACCEL_FLASH_DATA`.

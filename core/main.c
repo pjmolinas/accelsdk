@@ -6,7 +6,7 @@
 // accel_game symbol that every game defines.
 //
 // Without an Atari (powered over USB) it enters the USB bootloader so it can be reflashed.
-// The A8PicoCart can tell because PHI2 is idle; the ACCEL board, because GP24 sees VBUS.
+// It can tell because PHI2 is idle.
 #include <string.h>
 #include "pico/stdlib.h"
 #include "pico/multicore.h"
@@ -157,19 +157,10 @@ static void __not_in_flash_func(bus_loop)(void) {
 int main(void) {
     gpio_init_mask(INIT_GPIO_MASK);
     gpio_set_dir_in_masked(ADDR_MASK | DATA_MASK | CCTL_MASK | PHI2_MASK | RW_MASK | S4_MASK | S5_MASK);
-#if RD4_PIN >= 0
     gpio_set_dir(RD4_PIN, GPIO_OUT);
-#endif
     gpio_set_dir(RD5_PIN, GPIO_OUT);
-#if RD4_PIN >= 0
     gpio_put(RD4_PIN, 0);
-#endif
     gpio_put(RD5_PIN, 0);
-#ifdef ACCEL_BOARD_PCB
-    // signals always arrive through buffers: no need for the Pico's internal resistors
-    for (int pin = 0; pin < 32; pin++)
-        if ((INPUT_MASK | DATA_MASK) & (1u << pin)) gpio_disable_pulls(pin);
-#endif
 
     for (int i = 0; i < 2; i++) {
         memset(win[i], 0, WIN_BIOS);
@@ -177,20 +168,11 @@ int main(void) {
         diag_screen(win[i]);
     }
 
-#ifdef ACCEL_BOARD_PCB
-    // Without an Atari the PHI2 buffer input floats, so it cannot be used to decide. The Pico 2
-    // reports USB power on GP24, and with the Atari there is none (VBUS is not connected).
-    gpio_init(PICO_VBUS_PIN);
-    gpio_set_dir(PICO_VBUS_PIN, GPIO_IN);
-    sleep_ms(2);
-    if (gpio_get(PICO_VBUS_PIN)) reset_usb_boot(0, 0);
-#else
     // are we inside an Atari? (PHI2 active within 100 ms)
     bool atari = false;
     while (to_ms_since_boot(get_absolute_time()) < 100)
         if (gpio_get(PHI2_PIN)) { atari = true; break; }
     if (!atari) reset_usb_boot(0, 0);
-#endif
 
     set_sys_clock_khz(250000, true);
     diag_number_at(win[0], DL_READY, 14, to_ms_since_boot(get_absolute_time()), 5);

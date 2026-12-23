@@ -1,29 +1,18 @@
 # Hardware
 
-## Boards
+## The A8PicoCart
 
-| `-b` | Board | Chip |
-|---|---|---|
-| `a8picocart` (default) | [A8PicoCart](https://github.com/robinhedwards/A8PicoCart), with its "purple" Pico clone | RP2040 |
-| `pico2` | An A8PicoCart with an RP2350 clone that has the same pins as the purple one | RP2350 |
-| `accel_pcb` | ACCEL board: a standard Pico 2 behind 74LVC buffers | RP2350 |
+The SDK builds for the [A8PicoCart](https://github.com/robinhedwards/A8PicoCart), a cartridge
+designed by Robin Edwards around a "purple" Raspberry Pi Pico clone (RP2040). Its repository has
+what you need to build one: board and case files, assembly notes, which Pico clone to buy, its
+manual and the original multicart firmware, which you will need to go back.
 
-> **Never flash one board's firmware onto another.** The A8PicoCart build drives GP26 and GP27.
-> On the ACCEL board those pins receive R/W and /S5 from a buffer: two outputs would fight each
-> other and could be damaged. The board is in the file name for this reason.
-
-> **Do not put an official Raspberry Pi Pico or Pico 2 in an A8PicoCart.** It fits, but some pins
-> have other functions (the cartridge needs GP23-GP25, which the official boards do not expose), and
-> it can damage the Pico and the Atari. The official Pico 2 is only for the ACCEL board.
+> **Do not put an official Raspberry Pi Pico in it.** It fits, but some pins have other functions
+> (the cartridge needs GP23-GP25, which the official board does not expose), and it can damage the
+> Pico and the Atari.
 
 The pins are in [`core/pinout.h`](../core/pinout.h). See the [README](../README.md#status) for what
 has been tested on real hardware.
-
-### The A8PicoCart
-
-It was designed by Robin Edwards. The [A8PicoCart repository](https://github.com/robinhedwards/A8PicoCart)
-has what you need to build one: board and case files, assembly notes, which Pico clone to buy, its
-manual and the original multicart firmware, which you will need to go back.
 
 ## Flashing
 
@@ -35,14 +24,13 @@ back you flash the original `.uf2`, so **keep a copy of it, and back up the file
 cartridge's drive, before you start**.
 
 1. Turn off the Atari and take the cartridge out.
-2. Hold BOOTSEL while you connect the USB cable. A drive called `RPI-RP2` appears (`RP2350` with
-   that chip). Once an ACCEL game is installed, connecting USB with the cartridge out of the Atari is
-   enough.
+2. Hold BOOTSEL while you connect the USB cable. A drive called `RPI-RP2` appears. Once
+   an ACCEL game is installed, connecting USB with the cartridge out of the Atari is enough.
 3. Run `tools/accel flash my_game`, or copy the `.uf2` to the drive.
 4. Disconnect USB, insert the cartridge with the Atari off, and turn it on.
 
 If copying the file seems to fail, check with `picotool verify my_game-a8picocart.uf2` before you
-blame the file: some systems report an error when the board restarts by itself.
+blame the file: some systems report an error when the cartridge restarts by itself.
 
 ## The screen stays black
 
