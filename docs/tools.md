@@ -1,0 +1,82 @@
+# Tools
+
+`tools/accel <command> <game folder>`. Every command has `--help`. Results go to the `build/`
+folder inside the game.
+
+| Command | What it does |
+|---|---|
+| `new <folder>` | Creates a game from the `hello` example |
+| `shot <game>` | Runs the game on the PC and saves one frame as PNG |
+| `play <game>` | Opens a window with the game on an emulated 800XL |
+| `check <game>` | Compares every frame on the emulated Atari with the ideal picture |
+| `bench <game>` | Measures frame times on a simulated RP2040 |
+| `build <game>` | Builds `<game>-<board>.uf2` and shows the RAM used |
+| `flash <game>` | Builds and loads it with picotool |
+| `setup emulator`, `setup bench` | Downloads and prepares the optional tools |
+| `doctor` | Shows which requirements are installed |
+
+## Scripted input
+
+`shot`, `check` and `bench` take `-i` with the buttons to press: `frame:buttons:length`, separated
+by commas.
+
+```sh
+tools/accel shot my_game -i "10:S:5,60:RF:30" -f 80
+```
+
+This presses START at frame 10 for 5 frames, and right plus the trigger from frame 60 to 89.
+
+| | Buttons |
+|---|---|
+| Joystick 1 | `U` `D` `L` `R`, trigger `F` |
+| Joystick 2 | `u` `d` `l` `r`, trigger `f` |
+| Console | `S` START, `E` SELECT, `O` OPTION |
+
+## shot
+
+- `-f 80` chooses the frame (60 by default), `-o file.png` the output and `--scale 3` the zoom.
+- The game is compiled with address and undefined behavior checks: an array overrun stops with
+  the line number instead of corrupting memory. `--fast` turns them off.
+- It also stops if a frame is not valid, for example if the game writes over the BIOS.
+- The preview only draws ANTIC modes D, E and F. For text modes use `play`.
+
+## check
+
+The preview is ideal, while the emulator reproduces ANTIC and GTIA cycle by cycle. If a color
+change arrives too late, both differ:
+
+```
+frame 1: 1888 pixels differ, first at scan line 60 (image row 20), column 1
+```
+
+This usually means a `gfx_split` on an index that does not change cleanly
+([see which ones do](api.md#color-splits)).
+
+`-s 20` sets the seconds. `--frames folder` also saves every frame and the sound, which you can
+turn into a video:
+
+```sh
+ffmpeg -framerate 60 -i folder/f%05d.ppm -i folder/sound.wav -pix_fmt yuv420p game.mp4
+```
+
+## play and render time
+
+Your computer is much faster than the Pico, so `play` and `check` assume a fixed time per frame:
+12 ms unless you pass `--render-ms`. Pass the worst case reported by `bench` to feel the real
+speed. The title bar shows the frames per second.
+
+## bench
+
+It runs the actual RP2040 code in [rp2040js](https://github.com/wokwi/rp2040js) and scales the
+result to the cartridge's 250 MHz. Give it a script that reaches the busiest part of the game,
+and use `-n` for more frames. It is an estimate: the simulator does not model the flash cache, so
+code and data kept in flash will be slower on the real chip.
+
+## Environment variables
+
+| Variable | Use |
+|---|---|
+| `PICO_SDK_PATH` | Pico SDK folder, required by `build`, `flash` and `bench` |
+| `ACCEL_ATARI800` | An atari800 folder already patched and built, instead of `build/atari800` |
+| `CC` | C compiler for the PC programs |
+| `CMAKE_BUILD_PARALLEL_LEVEL` | Limits how many files are compiled at once |

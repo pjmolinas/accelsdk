@@ -1,0 +1,52 @@
+#!/bin/sh
+# Tests that only need a C compiler and Python. With --emulator also compares the examples on
+# the emulated Atari (needs "tools/accel setup emulator").
+# After an intended change of picture or sound: tests/run.sh --update
+set -eu
+cd "$(dirname "$0")/.."
+T=build/tests
+rm -rf "$T"
+mkdir -p "$T"
+CC=${CC:-cc}
+FLAGS="-std=gnu11 -O1 -g -Wall -Wextra -Werror -Wno-missing-field-initializers -fsanitize=address,undefined -Icore -Ilib -Ihost"
+MOVES="10:F:3,40:R:30,100:L:60,200:R:50,300:L:30,420:UF:20,500:DR:60"
+SKY="40:S:5,120:R:28,146:RF:4,176:E:4,190:R:17,212:F:5,250:DF:5,285:O:3,310:RF:5"
+
+# each job writes its output to a log; they do not depend on each other
+job() {
+    name=$1; shift
+    ( if "$@" > "$T/$name.log" 2>&1; then echo ok > "$T/$name.status"; else echo FAILED > "$T/$name.status"; fi ) &
+}
+unit() { $CC $FLAGS -o $T/unit tests/test_lib.c lib/*.c -lm && $T/unit; }
+hash() { $CC $FLAGS -o $T/hash_$1 tests/hash.c lib/*.c examples/$1/*.c -lm && $T/hash_$1 "$MOVES" > $T/$1.hash; }
+tutorial() {
+    python3 tests/extract_tutorial.py docs/tutorial.md $T/tutorial
+    for step in $T/tutorial/*/; do tools/accel shot "$step" -i "$MOVES" -f 600; done
+}
+new_game() { tools/accel new "$T/my game" && tools/accel shot "$T/my game" -f 30; }
+
+job unit unit
+job hello hash hello
+job catch hash catch
+job sky_clash tools/accel shot examples/sky_clash -i "$SKY" -f 700
+job tutorial tutorial
+job new new_game
+wait
+if [ "${1:-}" = --emulator ]; then
+    job emu_hello tools/accel check examples/hello -s 10 -i "$MOVES"
+    job emu_catch tools/accel check examples/catch -s 10 -i "$MOVES"
+    job emu_sky tools/accel check examples/sky_clash -s 10 -i "$SKY"
+    wait
+fi
+
+[ "${1:-}" = --update ] && cat $T/*.hash > tests/golden.txt
+if cat $T/*.hash | cmp -s - tests/golden.txt; then echo ok > $T/golden.status
+else echo FAILED > $T/golden.status; cat $T/*.hash | diff tests/golden.txt - > $T/golden.log || true; fi
+
+bad=0
+for s in "$T"/*.status; do
+    n=$(basename "$s" .status)
+    printf '%-10s %s\n' "$n" "$(cat "$s")"
+    if [ "$(cat "$s")" != ok ]; then bad=1; cat "$T/$n.log"; fi
+done
+exit $bad

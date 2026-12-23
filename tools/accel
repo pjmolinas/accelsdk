@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+"""ACCEL SDK command line. Run "tools/accel help" or see docs/tools.md."""
+import argparse, os, re, shutil, struct, subprocess, sys, urllib.request, zlib
+from pathlib import Path
+
+SDK = Path(__file__).resolve().parent.parent
+CACHE = SDK / 'build'
+ATARI800_REPO = 'https://github.com/atari800/atari800'
+ATARI800_COMMIT = '98cc2dc749867c9c7317a0271ba062a6c797f886'
+BOOTROM_URL = 'https://raw.githubusercontent.com/wokwi/rp2040js/v1.4.2/demo/bootrom.ts'
+BOARDS = {'a8picocart': 'rp2040', 'pico2': 'rp2350-arm-s', 'accel_pcb': 'rp2350-arm-s'}
+CFLAGS = ['-std=gnu11', '-O2', '-Wall', '-Wno-unused-function']
+
+
+def fail(msg):
+    sys.exit(f'accel: {msg}')
+
+
+def run(cmd, **kw):
+    """Runs a command; stops with its own error output if it fails."""
+    r = subprocess.run([str(c) for c in cmd], **kw)
+    if r.returncode:
+        if r.stdout:
+            sys.stderr.write(r.stdout if isinstance(r.stdout, str) else r.stdout.decode(errors='replace'))
+        fail(f'"{Path(str(cmd[0])).name}" failed')
+    return r
+
+
+class Game:
+    def __init__(self, folder):
+        self.dir = Path(folder).resolve()
+        self.sources = sorted(self.dir.glob('*.c')) + sorted(self.dir.glob('src/*.c'))
+        if not self.sources:
+            fail(f'no .c files in {self.dir}')
+        self.name = re.sub(r'\W', '_', self.dir.name)
+        self.build = self.dir / 'build'
+        self.build.mkdir(exist_ok=True)
+
+    def compile(self, output, front, extra=(), libs=()):
+        """Builds a PC program: the game, the library and one of our front ends."""
+        out = self.build / output
+        cc = os.environ.get('CC', 'cc')
+        inc = [f'-I{SDK / d}' for d in ('core', 'lib', 'host')]
+        run([cc, *CFLAGS, *inc, *extra, '-o', out, *front, *sorted((SDK / 'lib').glob('*.c')), *self.sources, *libs, '-lm'])
+        return out
+
+
+# ------------------------------------------------------------------ images
+def ppm_to_png(src, dst, scale):
+    data = src.read_bytes()
+    head = re.match(rb'P6 (\d+) (\d+) 255\n', data)
+    w, h, body = int(head[1]), int(head[2]), data[head.end():]
+    rows = bytearray()
+    for y in range(h):
+        row = body[y * w * 3:(y + 1) * w * 3]
+        wide = b''.join(row[x:x + 3] * scale for x in range(0, len(row), 3))
+        rows += (b'\0' + wide) * scale
+
+    def chunk(kind, payload):
+        return struct.pack('>I', len(payload)) + kind + payload + struct.pack('>I', zlib.crc32(kind + payload))
+    dst.write_bytes(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w * scale, h * scale, 8, 2, 0, 0, 0)) +
+                    chunk(b'IDAT', zlib.compress(bytes(rows), 9)) + chunk(b'IEND', b''))
+
+
+# ------------------------------------------------------------------ commands
+def cmd_new(a):
+    dst = Path(a.folder)
+    if dst.exists() and any(dst.iterdir()):
+        fail(f'{dst} already exists and is not empty')
+    dst.mkdir(parents=True, exist_ok=True)
+    text = (SDK / 'examples/hello/main.c').read_text()
+    text = re.sub(r'^//.*\n', f'// {dst.name} - an ACCEL game\n', text, count=1)
+    title = re.sub(r'[^\w -]', '', dst.name)
+    (dst / 'main.c').write_text(text.replace('"Hello"', f'"{title}"'))
+    (dst / '.gitignore').write_text('build/\n')
+    print(f'Created {dst}/main.c. Next: tools/accel shot {dst}')
+
+
+def cmd_shot(a):
+    g = Game(a.game)
+    exe = g.compile('shot', [SDK / 'host/shot.c'], [] if a.fast else ['-g', '-fsanitize=address,undefined'])
+    out = Path(a.output) if a.output else g.build / 'shot.png'
+    ppm = g.build / 'shot.ppm'
+    run([exe, a.script, a.frame, ppm])
+    ppm_to_png(ppm, out, a.scale)
+    print(out)
+
+
+def atari800():
+    root = Path(os.environ.get('ACCEL_ATARI800', CACHE / 'atari800')).resolve()
+    lib = root / 'src/libatari800.a'
+    if not lib.exists():
+        fail(f'{lib} not found. Run "tools/accel setup emulator" first')
+    return lib, ['-DNEW_CYCLE_EXACT', '-w', f'-I{root / "src"}', f'-I{root / "src/libatari800"}',
+                 *(['-Wl,-w'] if sys.platform == 'darwin' else [])]
+
+
+def cmd_play(a):
+    g = Game(a.game)
+    lib, flags = atari800()
+    if not shutil.which('pkg-config') or subprocess.run(['pkg-config', '--exists', 'sdl2']).returncode:
+        fail('SDL2 not found (pkg-config sdl2)')
+    sdl = lambda what: run(['pkg-config', what, 'sdl2'], capture_output=True, text=True).stdout.split()
+    emu = [SDK / 'emulator' / f for f in ('play.c', 'emu.c', 'cart.c')]
+    exe = g.compile('play', emu, flags + sdl('--cflags'), [lib, *sdl('--libs'), '-lpthread'])
+    run([exe, SDK / 'emulator/atari.act', *(['-s'] if a.mute else []), int(a.render_ms * 1000)])
+
+
+def cmd_check(a):
+    g = Game(a.game)
+    lib, flags = atari800()
+    emu = [SDK / 'emulator' / f for f in ('check.c', 'emu.c', 'cart.c')]
+    exe = g.compile('check', emu, flags, [lib, '-lpthread'])
+    out = []
+    if a.frames:
+        Path(a.frames).mkdir(parents=True, exist_ok=True)
+        out = [Path(a.frames).resolve()]
+    r = subprocess.run([str(c) for c in (exe, SDK / 'emulator/atari.act', a.script, a.seconds, int(a.render_ms * 1000), *out)],
+                       capture_output=True, text=True)
+    noise = ('Reading Atari800 config', 'Created by', 'FindInDir', 'Video', 'Sound')
+    print('\n'.join(l for l in (r.stderr + r.stdout).splitlines() if l and not l.startswith(noise)))
+    sys.exit(r.returncode)
+
+
+def pico_env():
+    if not os.environ.get('PICO_SDK_PATH'):
+        fail('PICO_SDK_PATH is not set (see docs/getting-started.md)')
+    for tool in ('cmake', 'arm-none-eabi-gcc'):
+        if not shutil.which(tool):
+            fail(f'{tool} is not in PATH (see docs/getting-started.md)')
+
+
+def firmware(g, folder, board, defs=()):
+    pico_env()
+    b = g.build / folder
+    quiet = dict(stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    run(['cmake', '-S', SDK / 'cmake/game', '-B', b, f'-DPICO_BOARD={board}', f'-DPICO_PLATFORM={BOARDS[board]}',
+         f'-DACCEL_GAME_DIR={g.dir}', f'-DACCEL_GAME_NAME={g.name}', *defs], **quiet)
+    for old in b.glob(f'{g.name}.elf'):
+        old.unlink()                                       # relink, to always show memory usage
+    r = run(['cmake', '--build', b, '--parallel', os.environ.get('CMAKE_BUILD_PARALLEL_LEVEL') or os.cpu_count() or 2], **quiet)
+    for l in r.stdout.splitlines():
+        if 'warning:' in l:
+            print(l)
+    ram = re.search(r'^\s*RAM:\s+(\d+) (\w*B)\s+(\d+) (\w*B)', r.stdout, re.M)
+    return b, ram and f'RAM {ram[1]} {ram[2]} of {ram[3]} {ram[4]}'
+
+
+def cmd_build(a):
+    g = Game(a.game)
+    b, ram = firmware(g, a.board, a.board)
+    uf2 = g.build / f'{g.name}-{a.board}.uf2'              # the board is in the name on purpose
+    shutil.copyfile(b / f'{g.name}.uf2', uf2)
+    print(f'{uf2}\n{ram or ""}')
+    return uf2
+
+
+def cmd_flash(a):
+    if not shutil.which('picotool'):
+        fail('picotool not found. Copy the .uf2 to the RPI-RP2 drive by hand instead')
+    uf2 = cmd_build(a)
+    run(['picotool', 'load', '-v', uf2])
+    print('Done. Disconnect USB, then put the cartridge in the Atari with the power off.')
+
+
+def cmd_bench(a):
+    node, js = shutil.which('node'), SDK / 'tools/bench'
+    if not node or not (js / 'node_modules/rp2040js').exists() or not (CACHE / 'bootrom.ts').exists():
+        fail('the simulator is not installed. Run "tools/accel setup bench" first')
+    if '"' in a.script or '\\' in a.script:
+        fail('invalid input script')
+    g = Game(a.game)
+    (g.build / 'bench').mkdir(exist_ok=True)
+    (g.build / 'bench/bench_config.h').write_text(f'#define BENCH_FRAMES {a.frames}\n#define BENCH_SCRIPT "{a.script}"\n')
+    b, _ = firmware(g, 'bench', 'a8picocart', ['-DACCEL_BENCH=1'])
+    out = run([node, js / 'run.mjs', b / f'{g.name}.bin', CACHE / 'bootrom.ts'], capture_output=True, text=True).stdout
+    m = re.search(r'hz=(\d+) update=(\d+) render=(\d+) worst=(\d+) frame=(\d+)', out)
+    if not m:
+        fail(f'unexpected output: {out}')
+    k = int(m[1]) / 250e6 / 1000                           # measured clock -> 250 MHz, us -> ms
+    up, re_, worst = (int(m[i]) * k for i in (2, 3, 4))
+    print(f'{g.name}, {a.frames} frames, scaled to 250 MHz:\n'
+          f'  average {up + re_:5.1f} ms  (update {up:.1f}, render {re_:.1f})\n'
+          f'  worst   {worst:5.1f} ms  (frame {m[5]})\n'
+          f'  budget   16.7 ms for 60 fps: {"OK" if worst < 16.0 else "TOO SLOW or too close"}')
+
+
+def cmd_setup(a):
+    CACHE.mkdir(exist_ok=True)
+    if a.what == 'bench':
+        if not shutil.which('npm'):
+            fail('npm (Node.js 18 or later) not found')
+        run(['npm', 'install', '--no-audit', '--no-fund'], cwd=SDK / 'tools/bench')
+        with urllib.request.urlopen(BOOTROM_URL, timeout=60) as r:
+            (CACHE / 'bootrom.ts').write_bytes(r.read())
+        print('Ready: tools/accel bench <game>')
+        return
+    root = CACHE / 'atari800'
+    if (root / 'src/libatari800.a').exists():
+        print(f'Already built: {root}')
+        return
+    for tool in ('git', 'autoconf', 'automake', 'make'):
+        if not shutil.which(tool):
+            fail(f'{tool} not found')
+    log = CACHE / 'atari800.log'
+    print(f'Downloading and building atari800 (log: {log})...', flush=True)
+    root.mkdir(exist_ok=True)
+    if not (root / 'src/cartridge.c').exists():
+        run(['git', 'init', '-q'], cwd=root)
+        run(['git', 'fetch', '-q', '--depth', '1', ATARI800_REPO, ATARI800_COMMIT], cwd=root)
+        run(['git', 'checkout', '-q', 'FETCH_HEAD'], cwd=root)
+        run(['git', 'apply', SDK / 'emulator/atari800.patch'], cwd=root)
+    with open(log, 'w') as f:
+        both = dict(stdout=f, stderr=subprocess.STDOUT)
+        for cmd, cwd in ((['./autogen.sh'], root), (['./configure', '--target=libatari800', '--enable-newcycleexact'], root),
+                         (['make', '-j', str(os.cpu_count() or 2), 'libatari800.a', 'CFLAGS=-O2 -DNEW_CYCLE_EXACT'], root / 'src')):
+            if subprocess.run(cmd, cwd=cwd, **both).returncode:
+                fail(f'building atari800 failed, see {log}')
+    print('Ready: tools/accel play <game>')
+
+
+def cmd_doctor(a):
+    def line(ok, what, need):
+        print(f'  {"ok     " if ok else "MISSING"} {what:<22} {need}')
+    print('shot, new:')
+    line(shutil.which(os.environ.get('CC', 'cc')), 'C compiler', 'gcc or clang')
+    print('play, check:')
+    root = Path(os.environ.get('ACCEL_ATARI800', CACHE / 'atari800'))
+    line((root / 'src/libatari800.a').exists(), 'atari800', 'tools/accel setup emulator')
+    line(shutil.which('pkg-config') and not subprocess.run(['pkg-config', '--exists', 'sdl2']).returncode, 'SDL2', 'only for play')
+    print('build, flash:')
+    line(os.environ.get('PICO_SDK_PATH') and Path(os.environ['PICO_SDK_PATH'], 'pico_sdk_init.cmake').exists(), 'PICO_SDK_PATH', 'Pico SDK 2.x')
+    line(shutil.which('arm-none-eabi-gcc'), 'arm-none-eabi-gcc', 'Arm GNU toolchain')
+    line(shutil.which('cmake'), 'cmake', '3.13 or later')
+    line(shutil.which('picotool'), 'picotool', 'only for flash')
+    print('bench (also needs the build tools):')
+    line(shutil.which('node'), 'node', 'Node.js 18 or later')
+    line((SDK / 'tools/bench/node_modules/rp2040js').exists() and (CACHE / 'bootrom.ts').exists(), 'rp2040js', 'tools/accel setup bench')
+
+
+def main():
+    p = argparse.ArgumentParser(prog='accel', description='Create, preview, play, check, measure and build ACCEL games.')
+    sub = p.add_subparsers(dest='cmd', required=True, metavar='command')
+
+    def add(name, func, text):
+        s = sub.add_parser(name, help=text, description=text)
+        s.set_defaults(func=func)
+        return s
+
+    def game(s, script=True):
+        s.add_argument('game', help='folder with the .c files of the game')
+        if script:
+            s.add_argument('-i', '--script', default='', help='scripted input, for example "10:S:5,60:RF:30"')
+        return s
+    s = add('new', cmd_new, 'create a game folder from the hello example')
+    s.add_argument('folder')
+    s = game(add('shot', cmd_shot, 'run the game on the PC and save one frame as PNG (no emulator needed)'))
+    s.add_argument('-f', '--frame', type=int, default=60, help='frame to save (default 60)')
+    s.add_argument('-o', '--output', help='PNG file (default <game>/build/shot.png)')
+    s.add_argument('--scale', type=int, default=2, help='integer zoom (default 2)')
+    s.add_argument('--fast', action='store_true', help='skip the memory error checks')
+    s = game(add('play', cmd_play, 'play on an emulated Atari 800XL'), script=False)
+    s.add_argument('-m', '--mute', action='store_true')
+    s.add_argument('--render-ms', type=float, default=12, help='emulated time the Pico takes per frame (default 12)')
+    s = game(add('check', cmd_check, 'compare every frame on the emulated Atari with the ideal image'))
+    s.add_argument('-s', '--seconds', type=float, default=10)
+    s.add_argument('--render-ms', type=float, default=12, help='emulated time the Pico takes per frame (default 12)')
+    s.add_argument('--frames', metavar='DIR', help='also save every frame (.ppm) and the sound (.wav)')
+    for name, func, text in (('build', cmd_build, 'build the cartridge firmware (.uf2)'),
+                             ('flash', cmd_flash, 'build and load it with picotool (cartridge in BOOTSEL mode)')):
+        s = game(add(name, func, text), script=False)
+        s.add_argument('-b', '--board', choices=BOARDS, default='a8picocart')
+    s = game(add('bench', cmd_bench, 'measure frame times on a simulated RP2040'))
+    s.add_argument('-n', '--frames', type=int, default=120)
+    s = add('setup', cmd_setup, 'download and build an optional tool')
+    s.add_argument('what', choices=('emulator', 'bench'))
+    add('doctor', cmd_doctor, 'show which requirements are installed')
+    add('help', lambda a: p.print_help(), 'show this help')
+    a = p.parse_args()
+    a.func(a)
+
+
+if __name__ == '__main__':
+    main()

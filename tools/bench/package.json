@@ -1,0 +1,7 @@
+{
+  "name": "accel-bench",
+  "private": true,
+  "description": "RP2040 simulator used by tools/accel bench",
+  "type": "module",
+  "dependencies": { "rp2040js": "1.4.2" }
+}
