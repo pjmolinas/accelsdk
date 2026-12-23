@@ -82,6 +82,7 @@ def cmd_shot(a):
     ppm = g.build / 'shot.ppm'
     run([exe, a.script, a.frame, ppm])
     ppm_to_png(ppm, out, a.scale)
+    ppm.unlink()
     print(out)
 
 

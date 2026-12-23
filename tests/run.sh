@@ -19,9 +19,18 @@ job() {
 }
 unit() { $CC $FLAGS -o $T/unit tests/test_lib.c lib/*.c -lm && $T/unit; }
 hash() { $CC $FLAGS -o $T/hash_$1 tests/hash.c lib/*.c examples/$1/*.c -lm && $T/hash_$1 "$MOVES" > $T/$1.hash; }
-tutorial() {
-    python3 tests/extract_tutorial.py docs/tutorial.md $T/tutorial
-    for step in $T/tutorial/*/; do tools/accel shot "$step" -i "$MOVES" -f 600; done
+tutorial() {                    # every complete listing ("// step N...") must run
+    python3 - docs/tutorial.md $T/tutorial <<'PY' || return 1
+import re, sys
+from pathlib import Path
+blocks = re.findall(r'^```c\n(// step (\d+).*?)^```', Path(sys.argv[1]).read_text(), re.M | re.S)
+assert blocks, 'the tutorial has no listings'
+for code, n in blocks:
+    d = Path(sys.argv[2]) / f'step{n}'
+    d.mkdir(parents=True, exist_ok=True)
+    (d / 'main.c').write_text(code)
+PY
+    for step in $T/tutorial/*/; do tools/accel shot "$step" -i "$MOVES" -f 600 || return 1; done
 }
 manual() {                      # docs/manual.html is up to date
     if ! command -v pandoc > /dev/null; then echo "no pandoc: skipped"; return 0; fi
