@@ -4,7 +4,7 @@ This is how the two machines work together. Games that use the library do not ne
 drive ANTIC yourself or to change the core.
 
 ```
-Atari 800XL (fixed BIOS)                     Pico (cartridge)
+Atari XL/XE (fixed BIOS)                     Pico (cartridge)
 ------------------------                     ----------------
 ANTIC <- display list and screen by DMA ---- core 0: serves the bus cycle by cycle
 VBI   -> joysticks, console, key --------->  registers $D501-$D504

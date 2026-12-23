@@ -1,4 +1,4 @@
-// main.c - ACCEL core: a Raspberry Pi Pico as graphics accelerator for the Atari 800XL
+// main.c - ACCEL core: a Raspberry Pi Pico as graphics accelerator for the Atari XL/XE
 //
 // Core 0 serves the Atari bus cycle by cycle and is never interrupted.
 // Core 1 runs the game (update + render) on the back window.

@@ -1,6 +1,6 @@
 # ACCEL SDK
 
-Make games for the Atari 800XL with a Raspberry Pi Pico in the cartridge slot as graphics
+Make games for the Atari XL/XE with a Raspberry Pi Pico in the cartridge slot as graphics
 accelerator. You write C. The Pico draws every frame, and ANTIC shows it straight from the
 cartridge at up to 60 frames per second. No 6502 assembly required.
 

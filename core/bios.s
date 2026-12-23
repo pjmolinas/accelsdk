@@ -1,5 +1,5 @@
 ; =====================================================================
-;  ACCEL BIOS - fixed Atari 800XL program (cartridge ROM at $BF00)
+;  ACCEL BIOS - fixed Atari XL/XE program (cartridge ROM at $BF00)
 ;
 ;  It knows nothing about the game. Every VBI it:
 ;    1. sends joysticks, CONSOL and keyboard to the Pico ($D501-$D504)
