@@ -7,6 +7,9 @@ cartridge at up to 60 frames per second. No 6502 assembly required.
 It runs on the [A8PicoCart](https://github.com/robinhedwards/A8PicoCart), the multicart by Robin
 Edwards that you can build at home. This SDK is a separate project with its own firmware.
 
+To see how far the hardware can go, look at [REDLINE](#made-with-accel-redline), a polygon racing
+game built on the same protocol.
+
 | ![Hello](docs/img/hello.png) | ![Catch](docs/img/catch.png) | ![Sky Clash](docs/img/sky_clash.png) |
 |---|---|---|
 | [`hello`](examples/hello/main.c): the template | [`catch`](examples/catch/main.c): the tutorial game | [`sky_clash`](examples/sky_clash/main.c): polygon fighters |
@@ -55,6 +58,21 @@ building the cartridge firmware.
 | [Hardware](docs/hardware.md) | The cartridge, flashing and what to do with a black screen |
 | [Protocol](docs/protocol.md) | How it works inside, and how to drive ANTIC yourself |
 | [Contributing](CONTRIBUTING.md) | Tests and rules for changes |
+
+## Made with ACCEL: REDLINE
+
+| ![REDLINE title screen](docs/img/redline_title.png) | ![Race start](docs/img/redline_race.png) | ![Suspension bridge](docs/img/redline_bridge.png) |
+|---|---|---|
+| Title screen, with both video modes | The start on COSTA | The bridge on OCHO |
+
+REDLINE is an arcade racing game for the Atari XL/XE, and the best example so far of what this
+hardware can do: a polygon engine, three circuits, eight cars, four cameras and four-voice POKEY
+music. It has run on a real 800XL.
+
+It came before this SDK and has its own renderer, so it does not use the library in `lib/`. What
+it shares with your games is the foundation: the same cartridge and the same
+[protocol](docs/protocol.md) between the Atari and the Pico. If you outgrow the library, you can
+do as REDLINE does and [write the window yourself](docs/protocol.md#example-without-the-library).
 
 ## Status
 
