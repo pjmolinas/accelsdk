@@ -4,6 +4,9 @@ Make games for the Atari 800XL with a Raspberry Pi Pico in the cartridge slot as
 accelerator. You write C. The Pico draws every frame, and ANTIC shows it straight from the
 cartridge at up to 60 frames per second. No 6502 assembly required.
 
+It runs on the [A8PicoCart](https://github.com/robinhedwards/A8PicoCart), the multicart by Robin Edwards that you can
+build at home. This SDK is a separate project that uses it as its main board.
+
 | ![Hello](docs/img/hello.png) | ![Catch](docs/img/catch.png) | ![Sky Clash](docs/img/sky_clash.png) |
 |---|---|---|
 | [`hello`](examples/hello/main.c): the template | [`catch`](examples/catch/main.c): the tutorial game | [`sky_clash`](examples/sky_clash/main.c): polygon fighters |
@@ -27,6 +30,7 @@ tools/accel new ../my_game
 tools/accel shot ../my_game        # saves ../my_game/build/shot.png
 ```
 
+To read everything in one page, open [`docs/manual.html`](docs/manual.html) in your browser.
 [Getting started](docs/getting-started.md) covers the rest: playing on an emulated Atari and
 building the cartridge firmware.
 
@@ -58,8 +62,8 @@ This is an early version: the API can still change. Only NTSC machines are suppo
 
 | Board | Chip | Status |
 |---|---|---|
-| A8PicoCart | RP2040 | The BIOS and bus loop have run on a real 800XL. The SDK's own builds have only been tested in emulation so far |
-| A8PicoCart wiring with a Pico 2 | RP2350 | Builds, not tested on hardware |
+| [A8PicoCart](https://github.com/robinhedwards/A8PicoCart) | RP2040 | The BIOS and bus loop have run on a real 800XL. The SDK's own builds have only been tested in emulation so far |
+| An RP2350 clone with the same pins as the A8PicoCart's Pico | RP2350 | Builds, not tested on hardware |
 | ACCEL board (`accel_pcb`) | RP2350 | Builds, not tested on hardware |
 
 ## License

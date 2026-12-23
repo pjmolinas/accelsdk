@@ -12,6 +12,11 @@ are compared with a fingerprint of everything they write (`tests/golden.txt`). I
 change the picture or the sound, look at the result with `tools/accel shot` and then run
 `tests/run.sh --update`.
 
+## Manual
+
+`docs/manual.html` is generated from the Markdown files. After you edit them, run
+`tools/build_manual.py` (requires [pandoc](https://pandoc.org)). The tests tell you if you forget.
+
 ## Layout
 
 | Folder | |

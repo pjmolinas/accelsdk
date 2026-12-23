@@ -23,6 +23,10 @@ tutorial() {
     python3 tests/extract_tutorial.py docs/tutorial.md $T/tutorial
     for step in $T/tutorial/*/; do tools/accel shot "$step" -i "$MOVES" -f 600; done
 }
+manual() {                      # docs/manual.html is up to date
+    if ! command -v pandoc > /dev/null; then echo "no pandoc: skipped"; return 0; fi
+    tools/build_manual.py $T/manual.html && cmp $T/manual.html docs/manual.html || { echo "run tools/build_manual.py"; return 1; }
+}
 new_game() { tools/accel new "$T/my game" && tools/accel shot "$T/my game" -f 30; }
 
 job unit unit
@@ -31,6 +35,7 @@ job catch hash catch
 job sky_clash tools/accel shot examples/sky_clash -i "$SKY" -f 700
 job tutorial tutorial
 job new new_game
+job manual manual
 wait
 if [ "${1:-}" = --emulator ]; then
     job emu_hello tools/accel check examples/hello -s 10 -i "$MOVES"

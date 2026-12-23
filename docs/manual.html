@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ACCEL SDK manual</title>
+<meta name="claude:search" content="Programming manual for the ACCEL SDK, a C toolkit to make Atari 800XL games with a Raspberry Pi Pico in the cartridge slot. Covers installation, a three step tutorial, the API, tools, performance, hardware and protocol, with an Atari NTSC color picker. Illustrated with a small pixel art game where apples fall into a basket. Also known as developer documentation or reference guide.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&family=Pixelify+Sans:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1238);--ink:light-dark(#101a3a,#e9efff);--dim:light-dark(#4a5578,#a9b6e0);
+--rule:light-dark(#cfdcf8,#26346f);--code:light-dark(#eaf2ff,#121d50);--link:light-dark(#0b45c4,#8fc0ff);--warn:light-dark(#ffe3e6,#4a1230);--hit:light-dark(#b5182e,#ff8c9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Pixelify Sans","Atkinson Hyperlegible",system-ui,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+header{position:relative;background:#000695;color:#fff}
+header canvas{display:block;width:100%;height:clamp(400px,58vh,600px)}
+.say{position:absolute;inset:0 0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px);max-width:760px}
+.say h1{font-size:clamp(38px,7vw,64px);margin:0 0 14px}
+.say p{margin:0 0 12px;font-size:18px;line-height:1.45;max-width:34em}
+.say a{color:#fff}
+.page{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:auto;padding-inline:max(3vw,16px)}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:2px solid var(--rule);margin-inline:calc(-1*max(3vw,16px));padding-inline:max(3vw,16px);display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:11px 10px;min-height:44px;text-decoration:none;color:var(--ink)}
+nav .sub{display:none}
+nav a.on{color:var(--hit);font-weight:700}
+main{padding-bottom:64px}
+section{padding-top:56px}
+section>h2{font-size:clamp(32px,5vw,44px);margin:0 0 20px;padding-bottom:12px;border-bottom:6px solid #14aa25}
+h3{font-size:27px;margin:44px 0 12px}h4{font-size:21px;margin:32px 0 8px}
+p,ul,ol,blockquote{max-width:70ch}p{margin:0 0 16px}li{margin-bottom:8px}
+code,pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+code{font-size:.88em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--code);padding:16px;margin:0;overflow-x:auto;font-size:14px;line-height:1.5;border-radius:4px}
+pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+.box{position:relative;margin:0 0 20px}
+.box button{position:absolute;top:0;right:0;min-height:44px;padding:0 14px;font:600 14px "Atkinson Hyperlegible",sans-serif;color:var(--link);background:var(--code);border:0;border-radius:4px;cursor:pointer}
+.box.long pre{padding-top:44px}
+blockquote{margin:0 0 20px;padding:16px 20px 1px;background:var(--warn);border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:0 0 24px;font-size:16px}
+th{text-align:start;border-bottom:3px solid var(--rule)}th:empty{padding:0}
+th,td{padding:9px 14px 9px 0;vertical-align:top}td{border-bottom:1px solid var(--rule)}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:20px;margin:28px 0}
+.shots figure{margin:0}.shots img{display:block;width:100%;height:auto;image-rendering:pixelated}.shots figcaption{padding-top:8px}
+summary{cursor:pointer;padding:12px 0;font-weight:700;color:var(--link)}
+#swatches{display:grid;grid-template-columns:2.2em repeat(8,minmax(0,1fr));gap:3px;max-width:760px;font:600 13px "IBM Plex Mono",ui-monospace,monospace;align-items:center}
+#swatches button{min-height:44px;border:0;border-radius:2px;font:inherit;cursor:pointer;padding:0}
+#picked{min-height:1.6em;margin-top:14px;font-weight:700}
+footer{background:#14aa25;color:#04210a;padding:32px max(5vw,16px)}footer p{margin:0 auto 6px;max-width:1190px}footer a{color:#04210a}
+@media(min-width:1000px){html{scroll-padding-top:24px}.page{grid-template-columns:230px minmax(0,1fr);gap:56px}
+nav{display:block;align-self:start;height:100vh;overflow-y:auto;border:0;margin:0;padding:48px 0 32px}
+nav a{display:block;min-height:0;padding:6px 0;font-weight:700}nav .sub{display:block;padding:3px 0 3px 14px;font-weight:400;font-size:15px;line-height:1.35;color:var(--dim)}}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:3px 0}.stack td:first-child{font-weight:700}.stack td:empty{display:none}.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--dim)}#swatches{font-size:0;grid-template-columns:24px repeat(8,minmax(0,1fr))}#swatches b{font-size:13px}}
+@media(max-width:999px){.say{position:static;max-width:none;padding-bottom:12px}header canvas{height:300px}}
+</style>
+</head>
+<body>
+<header>
+<canvas id="sky" role="img" aria-label="Apples falling from a banded blue sky into a basket, drawn like the Catch example"></canvas>
+<div class="say"><h1>ACCEL SDK manual</h1>
+<p>Make games for the Atari 800XL in C. A Raspberry Pi Pico in the cartridge slot draws every frame, and ANTIC shows it at up to 60 frames per second.</p>
+<p>Runs on the <a href="https://github.com/robinhedwards/A8PicoCart">A8PicoCart</a> by Robin Edwards. <a href="#getting-started">Start here</a></p></div>
+</header>
+<div class="page">
+<nav aria-label="Contents"><a href="#overview">Overview</a><a class="sub" href="#overview-what-you-get">What you get</a><a class="sub" href="#overview-status">Status</a><a class="sub" href="#overview-license">License</a><a href="#getting-started">Getting started</a><a class="sub" href="#getting-started-1-see-a-frame">1. See a frame</a><a class="sub" href="#getting-started-2-play">2. Play</a><a class="sub" href="#getting-started-3-build-for-the-cartridge">3. Build for the cartridge</a><a class="sub" href="#getting-started-4-your-own-game">4. Your own game</a><a href="#tutorial">Tutorial</a><a class="sub" href="#tutorial-step-1-a-picture-that-moves">Step 1: a picture that moves</a><a class="sub" href="#tutorial-step-2-something-to-catch">Step 2: something to catch</a><a class="sub" href="#tutorial-step-3-a-real-game">Step 3: a real game</a><a class="sub" href="#tutorial-on-to-the-real-thing">On to the real thing</a><a href="#api">API reference</a><a class="sub" href="#api-the-game">The game</a><a class="sub" href="#api-video">Video</a><a class="sub" href="#api-input">Input</a><a class="sub" href="#api-sound">Sound</a><a class="sub" href="#api-keeping-things-in-flash">Keeping things in flash</a><a href="#colors">Colors</a><a href="#tools">Tools</a><a class="sub" href="#tools-scripted-input">Scripted input</a><a class="sub" href="#tools-shot">shot</a><a class="sub" href="#tools-check">check</a><a class="sub" href="#tools-play-and-render-time">play and render time</a><a class="sub" href="#tools-bench">bench</a><a class="sub" href="#tools-environment-variables">Environment variables</a><a href="#performance">Performance</a><a class="sub" href="#performance-time">Time</a><a class="sub" href="#performance-memory">Memory</a><a class="sub" href="#performance-what-the-platform-cannot-do">What the platform cannot do</a><a href="#hardware">Hardware</a><a class="sub" href="#hardware-boards">Boards</a><a class="sub" href="#hardware-flashing">Flashing</a><a class="sub" href="#hardware-the-screen-stays-black">The screen stays black</a><a href="#protocol">Protocol</a><a class="sub" href="#protocol-the-window-a000-bfff">The window: $A000-$BFFF</a><a class="sub" href="#protocol-frame-page">Frame page</a><a class="sub" href="#protocol-registers-d5xx">Registers: $D5xx</a><a class="sub" href="#protocol-example-without-the-library">Example without the library</a><a class="sub" href="#protocol-changing-the-protocol">Changing the protocol</a><a href="#contributing">Contributing</a><a class="sub" href="#contributing-tests">Tests</a><a class="sub" href="#contributing-manual">Manual</a><a class="sub" href="#contributing-layout">Layout</a><a class="sub" href="#contributing-rules">Rules</a><a href="#listings">Listings</a><a class="sub" href="#listing-hello">examples/hello/main.c</a><a class="sub" href="#listing-catch">examples/catch/main.c</a></nav>
+<main><section id="overview"><h2>Overview</h2>
+<div class="shots"><figure><img alt="Screenshot of hello" width="640" height="448" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHACAIAAAC9H06FAAAHOklEQVR42u3dwREBQRBAUTFIQgSyEIAsBCALAchCLqqIw8HBisAB2zPdO0+9o1pdY+0/dVmtdzcAoLGVIwAAAQYAAQYABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAEGAAQYAAQYABBgABBgAECAAUCAAQABBgABBgABBgAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYAAQYABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAEGAAQYAAQYABBgABBgAECAAUCAAQABBgABBgABBgAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYAAQYABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAEGAAQYAAQYABBgABBgAECAAUCACfb88Ip+/7evueaJPp/qn5tt/uj7J9v8Vc4HAUaABViABViABRgBFmABFmABRoARYAEWYAEWYAFGgAVYgAVYgBFgBFiABViABViAGTPAVUKV7frZHqC95u91nSq/F6EVYARYgAVYgAUYAUaABViABRgBRoAFWIAFWIARYAEWYAEWYAFGgBFgARZgARZgBHjMAEevCVV50AiwNaHM978AI8ACLMACLMACjAAjwAIswAIswAKMAAuwAAuwACPACLAAC7AAI8AIsAALsAALMAIswNaQBNgakjUkBBgBFmABFmABRoAFWIAFWIAFGAFGgAVYgAVYgBFgARZgARZgAUaAEWABFmABFmABRoCzrXlku371B6gA53x/r/UnBBgBFmABFmABFmAEWIAFWIAFGAFGgAVYgAVYgAUYARZgARZgAUaABViABViABRgBBgAEGAAEGAAQYAAQYAAQYABAgAFAgAEAAQYAAQYABBgABBgAEGAAEGAAEGAAQIABQIABAAEGAAEGAAQYAAQYABBgABBgABBgAECAAUCAAYA5Arw9vACAxgQYAAQYAAQYABBgABBgAECAAUCAAQABBgABBgAEGAAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYABBgABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAQYAAQYAAQYABBgABBgAECAAUCAAQABBgABBgAEGAAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYABBgABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAQYAAQYAAQYABBgABBgAECAAUCAAQABBgABBgAEGAAEGAAEGAAQYAAQYABAgAFAgAEAAQaAKgHenyYAoDEBBgABBgABBgAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYAAQYABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAEGAAQYAAQYABBgABBgAECAAUCAAQABBgABBgABBgAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYAAQYABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAEGoI37Y9OFkxdgAAEWYAEGQIARYAABFmABBkCAEWAAARZgAQYgZ2iFWYABBFiAEWAAARZgAQYQYAEWYAAEGAEGEGABFmAAlhFaYRZgAAEWYAEGQIAFWIABBFiABRgAAUaAAQRYgAUYgN8CHB3y6DkRYAABFmABBhBgAUaAAQRYgAUYQIAFGAEGEGAB7hvg42UC4E9LXUPyzcYRYAABFmABBhBgARZgAAQYAQYQYAEWYAAEGAEGyBngbMGea34EGECABViAAQRYgBFgAAEWYAEGEGABRoABBFiABRhgtDUkcyLAAAIswAIMIMDmFGAABBgBBhBgARZgAAQYAQZYRpj96YIAAyDACDCAAAuwAAMgwAgwgAALsAADIMAIMIAwC60AAyDACDCAACPAAAIswAIMgAAjwAACLMACDAAIMAAIMAAgwAAgwACAAAOAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAgAADgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwACDAACDAAIMAAIMAAgwAAgwACAAAOAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAgAADQJ4An68TANCYAAOAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAgAADgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwACDAACDAAIMAAIMAAgwAAgwACAAAOAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAgAADgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwACDAACDAAIMAAIMAAgwAAgwACAAAOAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAgAADgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwACDAACDAAIMAAIMAAgwAAgwACAAAOAAAOAADsCABBgABBgAECAAUCAAQABBgABBgAEGAAEGAAQYAAQYAAQYABAgAFAgAEAAQYAAQYABBgABBgAEGAAEGAAGMgbZ5jiydVdX54AAAAASUVORK5CYII="><figcaption><strong>hello</strong>. The template for new games</figcaption></figure><figure><img alt="Screenshot of catch" width="640" height="448" src="data:image/png;base64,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"><figcaption><strong>catch</strong>. The game of the tutorial</figcaption></figure><figure><img alt="Screenshot of sky_clash" width="640" height="448" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHACAIAAAC9H06FAAARPElEQVR42u3dzY1cRRuGYW8mAbIgALZI3lrszZYEhgCIAgIgCiN5SwZeIkEkRqJZWEZI9rGmeqrq/anr0b385M/0Oacu00y3X3z13Z+SJGlzL7wEkiQBWJIkAEuSJABLkgRgSZIEYEmSACxJkgAsSRKAJUkSgCVJArAkSQCWJEkAliQJwJIkCcCSJAFYkiQBWJIkAEuSJABLkgRgSZIALEmSACxJEoAlSRKAJUkCsCRJArAkSQCWJEkAliQJwJIkAViSJAFYkiQAS5IkAEuSBGBJkgRgSZIALEmSACxJEoAlSQKwJEkCsCRJAJYkSQCWJAnAkiQJwJIkAViSJAFYkiQAS5IEYEmSBGBJkgAsSZIALEkSgCVJEoAlSQKwJEkCsCRJAJYkCcCSJAnAkiQBWJIkbQf4wezgzXrYbrdXU4r69WfljjLnCYDNAAxgMwCbARjAZgD2wJgBGMBmeQF+b7Zx716+XhqAYwF2h1unAdgADGAAmwHYDMAAdp4YgAFsAAYwgM0AbNYf4FlgR/3vAWwGYAMwgAFsBmAzAAMYwGYANgADGMBmADYDMICdJwZgABuAAQxgMwCbARjAzhMDsAfGAAxgAJsB2KwjwFFfxAFgMwCbARjAzhMDMIANwAAGsBmAzQAMYDMA+wu0zQC8G2Cz084TAJsBGMBmADYDMIDNAOyBMQMwgM0iAZbkizgkzQ3AEoABLAFYEoAlAEsCsCQASwAGsARgSQCWlA3gqINg9a8z6+MiEoBV/T5cff9EubDzuQAwgAVg960ADGAAVyjqiy+qfOFG1H1V/b51XwEYwAAGsIMSwO4rAAMYwAAGMIAB7L4CMIABDGAHJYDdVwAGMIAB7KAEMIABDGAAAxjADkoAu68ADODeAFcHHsAABrD7ysfhensBYAA7KAEMYAADGMAABrCDUu4rAAMYwAB2UALYfeW+AjCAAeygdFAC2H0FYAADGMAOSrmv3FcABjCAHZQOSveV+wrAAAYwgB2Ucl8BGMDVAK7+RRkAdlDKfQXg2HN19cfzdr62AAawgxLA7iv3FYABDGAHpYMSwO4rAAMYwAB2UMp9BWAAAxjAkgRgAAMYwJIADGAAA1iSAAxgAEsSgAGcCeDqH6wGsCQA+yIOAANYkgAMYABLEoABDGAAS5LzHMAAliQAAxjAAJYkAAMYwJIEYAC7YACWJAADON//PvMHuiWp4nme7dcBMIAlCcAABjCAJQEYwAAGsCQBGMAABrAkAAMYwACWJAADGMAeXUkABjCAASxJAO4OcJUeguaRliQBGMCSJAD3Avj9xdx2kiQAA1iSBOBe0I7O7ShJAAYwgCVJAO4FsNtOkgRgAEuSAJwb4FlvNd/++vazuR0lCcAABrAkCcA132q+gtYXdEiSAAxgSRKAz3irGcCSJAADWJIE4JoAX0E7CjCYJQnAAAawJAnAAJYkARjAAJYkAbgPwL6gQ5IADGAAS5IAvAbg1dDOym0qSQAGMIAlSQAGsCQJwAAGsCQJwPcDHAUtmCUJwAAGsCQJwAAGsCQBGMAAliQBGMCSJAADGMCSJADfB/DjxQAsnZO/HEUABjCAJQALwAAGsFTzeZ81r7wADGAAC8AAFoABvLIXX78dym0tAANYAAYwgCUAS90BHn1QRwGOghnAEoAFYAADWAKwBOBeAI9CC2ABGMACMIABLAFYAvBegEdhHv11RgF+TDaPmQAsARjAABaAASwAZwX46tcBMIB1DrQAFoABDGABGMACMIBX/nDWLICjYPY4CcASgAEMYAEYwAJwl6oD7C+HEIABLAADGMASgAXg7o2+1TzaLMAALAFYAAYwgAEsAANYAM4B8GrYVn88CcDK3NV9BWABGMAABrAADGABGMD5AAazACwBGMAAFoABLAB3AXg1VKsBjoLZF3eo4g9bgVkABjCABWAAC8DeIgMwgJUb4Nvt1VAAFoABDGABGMA6CeBvfvxHTwzAc/+53FG9Ww1nVFe/f1dcowEYwAAWgAEsAJ8NcPWvqBz9A4Q7qvnhcnG/AVgCMIABLAADWACe0dXHjWa9dQZgAOvp0AJYAjCAASwAA1gABnA+gGfBDGDQpgB49BEDsAAMYAALwAAWgH18YuTjE4d9POndy9dDATjn/ZwO4GR/wHXnCMAABrAADGABGMAnAXz1zwvgHh/7yfbWNIAFYAEYwAAGsPtTAK4AM4ABDOC6b027PwVgAANYAAawACwAAxjAAJYADGAAC8AAFoABvPuHs6IAvgrAtb4QA8AAFoABDGAHHIABLAG478eTsgF8lTsqFuBsX9AR9fEkAAvAAAawAAxgAVgVfjhr9cEH4B4Ar35rGsASgAEMYAADGMACMIABDOAzfjjLV1FKAAYwgAEMYACrzjP7/S83PbPVP5wVBe1qgK9eH3fUfc0CePX/7yjAV0CuBtgd1bv3F9v6zLoMAAYwgAEMYAADGMAHfUHHw6S5A2MBHv39zLrPAaznQDu6Fb8fAAMYwAAGMIABDOAzYL46CGZ9xWM2gB+K7DSAo0CK+mErAIN2J8BP+TUBDGAAAxjAAAYwgAE8o6i/pvC0VQE4G0ir4Yz6da6eRydhD4BHYQYwgAEMYAADGMAAPu8/zo8e6AAGM4ABrFoAP2cABjCAAQxgADvPAdzrP85HAQzaWjDP+qGP1QCv/nhGth/OAnDsOdwJWgADGMAABjCAAQzgMwC++t+vhhnAORd1v2X7uE7U7xPAPf7THoABDGADMIABDGAAV7sw2QBeDQ/g5wI8utWwVfl9roYZwP2ABDCAAQxgAAPYOQxg/3EewPMAXh2A54JXBeCot6YBDGAAAxjAAAYwgAEMYBcmAuAqfylCFMzZgAcwgEELYBcMwAAGMIAB7DzfBfBPv9225eW+D+bqAFeHFsB7YO4K8M4z1nkOYBcMwAAGMIABbAAG8C6Au0K7GmYA7wE46os4ugKs5wdgAAMYwAAGsKIBvnowAAxg0PZ7azoK4Kivioz66wgxIwADGMAABjCAdSrA+nLZAEapH84CMIAFYAADGMAABrDOA3gU5lm/DoB9UYYfzlr3nzai3prOBvAsmAEsAAMYwAAGMIAFYAADWH44C8ASgAEMYAADGMDqAPDquTx7YEZjj7emZ4EN4B4AO1cBDGAAC8AABrAADGYAAxjAa/65ogB23gIYwAAWgAEMYI0A/Osft//KBvD/f2/6NACfCfPo/TDruavy1wJmA3j1+ea8rRuAAQxgAAMYwM7baIDVG2Ck+eIOAO///c96/bP9Cw/gAQxgAAMYwAAGMIAFYAG4O8CjARjAAAYwgAEMYAADGMDyQ1iaDTOAc+akEoABDGAAAxjAArAArGhoowA+LSeVAAxgAAMYwAAWgAVgARjAArAALAADGMDaDfDvf99UNADv6er1rw7wrPsQsV/+6widVLo8Q7wEAEYsgAEMYAFYEwAePdCrQ5juoQIwgAEsAAMYwAAGMIAFYAUDsBrgWW+Jn3Zdrlr9w1arAT4NcgALwAIwgAEMYAFYld8CjYLZ9doDc7bXAcACsAAMYAADGMACsOpAC+A917c6tF1hBrAA7IAGMIABDGBVeMZvtx/UrOoAX82V/dAowOX/kYsD7I7V5VntJQAwgAEMYAALwAIwgAFcEmYAC8ACMIABDGABWACeB7Mrex/MAAawACwAAxjAAJYADGYAC8AAFoAFYAALwAKwAAxgARjAArAADGABWAAWgAEsAH+a+1YAFoAFYAALwALzPJhdqTN7aDpXVgAWgAVgAAvAAjCABWABWAAGsAAMYAFYpwDsigjAArAADGABGMACsM6A2SsP2hPmigvAArAADGABWAD2BR0APmO+ulIAFoAFYAALwAIwgAEMYAFYAAawAAxgAVinwAxg0J4ALYAFYAFYAAawIs7Sn80Glw1gV6TW0n0caNJfRzgK7VXukIPOUi+BAdgADGADsAH4LWgBnBlaABuADcAGYAAbgM3mwQxg0D7rYzyLoQWwAdgAbAAGsAHYDMC2BuDhj/EA2ABsAAYwgAEMYAOwAdiOALh67hwAmwHYAAxgA7B1BNgXboD2ZGgBbAA2ABuAAWwANgADGMCgNQCbAdgADGADsAHYOgDsTWYAG4ANwAZgABuA7TyYAdwbWgAD2ABsADYAA9gAbAAGMIAFYAOwAdgADGADsAEYwH0ARiyYDcAGYAMwgA3ABmAAA1gANgAbgA3AADYAm1k8qKP/++rgZfuDhTsTwGYGYAAD2ABsZgAGsAHYzAAMYAAbgM1sJsBdoa3yOrgzAWxmAAYwgA3AZvZxbyZtFJ6rX6cKwLNeh2y//65bff9nGIDNAAxgAAM4GuA3lnKPF/M6nPk6RAFcHdpZA7BzAMBuOAADGMAAdh4C2MyDV+11APDcP7hE/XN5LuoOwAZgAAMYwNYdYDeK18cAHAXSrEW9PrN+/54gALshvD4GYAADGMAft/rG9XKD1gBc/a3mbG9BO38ADGAPgAEYwAC2ewF2Ic0AXP0LKKJen+owG4DNDMAABjCAzVs9Xre+8xWMADYAg8S8bgAGMIABbGYA7gjJ6o8hVf94kh+q3f8vEgA2AzCAAQzgaIAfzQ1qAD4M4OpvTWcGxgbegkYmgA3AAAYwgAMA9nKYAdgPBwHYAGxmAAYwgAFs3nLxegIYDPNg7vrxJM81gN1YXk8DMIA91wA2s3wHH4D3vJ7emgYzgM0ADGAAAxjAvR48MwCf8xb0rC/oWP36+xgngAFsBmAAAxjAAH7eA2YeMAADeHTegvYvQgAGMIABDGAAAxjALrBZF4C9zjl/OMsTAWAAmwHY6wxgA7D5g855r7ODPudmXZfRX8crD2ADA4ABDGAAA7g7wADw+gN43VugXvn77vOHZHPOANiF8fobgAEMYACbWb5FHdAA7nEdT3trOjPMADZzcAMYwAAG8HlvQZgBuPdGv6Am6vr6aqD9XgDYDMAABjCAAQzakw4au2/eouz9Lwa326uQXClvQQMYwAZgAAP4PIC9RWD+YJR/Dujez4vre845BmADMIAd0AB2faMBdqCb6wVgBzSAbc/5BmBzvQDsgAaw6wtgMwOw6+v6ngEzgM0c0A5o19f1PRVgb12aOaDN9T1tADZzQDugXV/X91SA7Zy3XMwBbbHX1yuc55wEsAHYAe3gBrB1B9jBDWADsHnuXMcPA7C5jgAGsOfOugDsRum9hyID8B6AH8z9b3cNwAZgAAMYwAZggJnNPkC9kgZ+AAPYgWgANvetzQAYtA4427/Rv77TK2YABjCAzQBsALbPATz6YHv5AGz5D7jR59crbEAFMIDNAGwAPvstaAAD2xxwnq9a1925DWADsAHY8wVgu/ctaC9T77nurrvr7rp7ZQBsHkhz3c11B7AL44E0191cdwOweSDNdTfXvSfAXg4PpAfSdffKmAHYHMTmupsB2BzE5rqb+8EAbB48c93N/QBg84CZ+8HMAGwOXHM/mAHYHLjmfjD3iQHYg+RBMveDuU8AbB4kcz+Y+wTAAPYgmfvB/WDuEwCbB8nM6p0n9vQB2AMDYDMDMIANtOZgtcrzBD19AAawGYANwAA2B6g5QM0AbAA2AJvZDoAdPQ5WM7MV/wLglQEwgM3MAJwPYC+HB8DMzPkDYPMAmJnzB8Bm5gA1c18B2MwclOa+ArCZOSjN3FcANjMHpbmvagFsZmZmewZgMzMzAJuZmQHYzMzMAGxmZgZgMzMzA7CZmRmAzczMDMBmZmYANjMzMwCbmZkB2MzMDMBmZmYGYDMzMwCbmZkZgM3MzABsZmZmADYzMwOwmZmZAdjMzAzAZmZmADYzMzMAm5mZAdjMzMwAbGZmBmAzMzMDsJmZGYDNzMwMwGZmZgA2MzMDsJmZmQHYzMys4f4FoYAtMIa00l4AAAAASUVORK5CYII="><figcaption><strong>sky_clash</strong>. Polygon fighters for one or two players</figcaption></figure></div><h3 id="overview-what-you-get">What you get</h3>
+<ul>
+<li><strong>Core</strong> (<code>core/</code>): the Atari BIOS, the bus loop and the protocol between both machines. Games
+never touch it.</li>
+<li><strong>Library</strong> (<code>lib/</code>): two video modes (9 colors in GR.10, or 160 pixels across in 4 colors),
+color splits, sprites, polygons, text, sound and input.</li>
+<li><strong>Tools</strong> (<code>tools/accel</code>): create, preview, play, check, measure, build and flash.</li>
+<li><strong>Examples</strong> and <strong>documentation</strong>.</li>
+</ul>
+<h3 id="overview-status">Status</h3>
+<p>This is an early version: the API can still change. Only NTSC machines are supported.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Board</th>
+<th>Chip</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/robinhedwards/A8PicoCart">A8PicoCart</a></td>
+<td data-l="Chip">RP2040</td>
+<td data-l="Status">The BIOS and bus loop have run on a real 800XL. The SDK's own builds have only been tested in emulation so far</td>
+</tr>
+<tr>
+<td>An RP2350 clone with the same pins as the A8PicoCart's Pico</td>
+<td data-l="Chip">RP2350</td>
+<td data-l="Status">Builds, not tested on hardware</td>
+</tr>
+<tr>
+<td>ACCEL board (<code>accel_pcb</code>)</td>
+<td data-l="Chip">RP2350</td>
+<td data-l="Status">Builds, not tested on hardware</td>
+</tr>
+</tbody>
+</table>
+<h3 id="overview-license">License</h3>
+<p>MIT (see LICENSE), including for the firmware of the games you make. The exception is
+<code>emulator/</code>, a development tool that links with atari800 and is under the
+GNU GPL, version 2 or later. It is never part of your game.
+<code>cmake/pico_sdk_import.cmake</code> comes from the Raspberry Pi Pico SDK (BSD 3-Clause).</p>
+</section>
+<section id="getting-started"><h2>Getting started</h2>
+<p>The tools work in layers. Install only what you need for what you want to do, and use
+<code>tools/accel doctor</code> at any time to see what is missing.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>To...</th>
+<th>You need</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create a game and see frames (<code>new</code>, <code>shot</code>)</td>
+<td>A C compiler, Python 3.8+</td>
+</tr>
+<tr>
+<td>Play on an emulated Atari (<code>play</code>, <code>check</code>)</td>
+<td>+ git, autoconf, automake, make, SDL2, pkg-config</td>
+</tr>
+<tr>
+<td>Build for the cartridge (<code>build</code>)</td>
+<td>+ CMake, Arm GNU toolchain, Pico SDK 2.x</td>
+</tr>
+<tr>
+<td>Load it over USB (<code>flash</code>)</td>
+<td>+ picotool</td>
+</tr>
+<tr>
+<td>Measure speed without hardware (<code>bench</code>)</td>
+<td>the build tools + Node.js 18+</td>
+</tr>
+</tbody>
+</table>
+<p>It is developed on macOS and should work on Linux, though it has not been tested there. On
+Windows, use WSL.</p>
+<h3 id="getting-started-1-see-a-frame">1. See a frame</h3>
+<div class="box"><pre><code>tools/accel shot examples/hello</code></pre><button type="button">Copy</button></div>
+<p>It prints the path of a PNG. The game ran on your computer for 60 frames, with memory error
+checks, and the picture is what ANTIC would show. This is the fastest way to work on graphics.</p>
+<h3 id="getting-started-2-play">2. Play</h3>
+<div class="box long"><pre><code>brew install autoconf automake pkg-config sdl2                                  # macOS
+sudo apt install build-essential git autoconf automake pkg-config libsdl2-dev   # Debian, Ubuntu
+
+tools/accel setup emulator      # once: downloads atari800 and builds it inside build/
+tools/accel play examples/catch</code></pre><button type="button">Copy</button></div>
+<p>Arrows move, Space is the trigger, Enter is START, Tab is SELECT, O is OPTION and Esc quits. The
+second joystick is W A S D with F as the trigger.</p>
+<h3 id="getting-started-3-build-for-the-cartridge">3. Build for the cartridge</h3>
+<ol type="1">
+<li><p>Install CMake and the <a href="https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads">Arm GNU toolchain</a>
+(the <code>arm-none-eabi</code> one), and add its <code>bin</code> folder to your <code>PATH</code>.</p></li>
+<li><p>Get the Pico SDK and tell the tools where it is:</p>
+<div class="box"><pre><code>git clone --depth 1 -b 2.1.1 https://github.com/raspberrypi/pico-sdk ~/pico-sdk
+git -C ~/pico-sdk submodule update --init --depth 1
+export PICO_SDK_PATH=~/pico-sdk</code></pre><button type="button">Copy</button></div></li>
+<li><p>Build:</p>
+<div class="box"><pre><code>tools/accel build examples/catch</code></pre><button type="button">Copy</button></div></li>
+</ol>
+<p>The result is <code>examples/catch/build/catch-a8picocart.uf2</code>. For other boards add <code>-b pico2</code> or
+<code>-b accel_pcb</code>. <strong>Read <a href="#hardware">Hardware</a> before you flash</strong>: the wrong board's firmware can
+make two outputs fight each other.</p>
+<h3 id="getting-started-4-your-own-game">4. Your own game</h3>
+<div class="box"><pre><code>tools/accel new ../my_game</code></pre><button type="button">Copy</button></div>
+<p>A game is a folder with <code>.c</code> files (at the top level or in <code>src/</code>), and exactly one of them
+defines <code>accel_game</code>. There are no project files to maintain. Go on with the
+<a href="#tutorial">tutorial</a>.</p>
+<p>If you prefer your own CMake project, <code>cmake/accel_sdk.cmake</code> shows at the top how to use it.</p>
+</section>
+<section id="tutorial"><h2>Tutorial</h2>
+<p>You will build <strong>Catch</strong>: apples fall from the sky and you catch them in a basket. The finished
+game is in <a href="#listing-catch"><code>examples/catch</code></a>. You only need a C compiler and Python;
+to play it you also need the emulator (see <a href="#getting-started">Getting started</a>).</p>
+<p>Create a folder for the game:</p>
+<div class="box"><pre><code>tools/accel new ../catch</code></pre><button type="button">Copy</button></div>
+<p>It contains one file, <code>main.c</code>. Replace it with the listing of each step.</p>
+<h3 id="tutorial-step-1-a-picture-that-moves">Step 1: a picture that moves</h3>
+<div class="box long"><pre><code>// step 1 - a basket you can move
+#include &quot;accel.h&quot;
+#include &quot;accel_gfx.h&quot;
+#include &quot;accel_pad.h&quot;
+
+enum { BACK, WHITE, YELLOW, RED, BROWN, GREEN };
+static const uint8_t colors[] = { 0x90, 0x0E, 0x1C, 0x44, 0x24, 0xC2 };
+
+static const GfxSprite basket = { 14, 6, &quot;44444444444444&quot;
+                                         &quot;42424242424244&quot;
+                                         &quot;44242424242424&quot;
+                                         &quot;.424242424244.&quot;
+                                         &quot;.442424242424.&quot;
+                                         &quot;..4444444444..&quot;, .tall = 3 };
+enum { GROUND = 160, BASKET_Y = GROUND - 14 };
+static int basket_x;
+
+static void init(void) {
+    gfx_mode(GFX_GR10);
+    gfx_palette(colors, sizeof colors);
+    for (int i = 1; i &lt; 6; i++) gfx_split(i * 27, BACK, (uint8_t)(0x90 + 2 * i));
+    gfx_split(GROUND, BACK, 0xC6);
+    basket_x = 66;
+}
+
+static void update(const AccelInput *in, float dt) {
+    (void)dt;
+    pad_update(in);
+    if ((pad_held(0) &amp; PAD_LEFT) &amp;&amp; basket_x &gt; 0) basket_x -= 2;
+    if ((pad_held(0) &amp; PAD_RIGHT) &amp;&amp; basket_x &lt; GFX_W - 28) basket_x += 2;
+}
+
+static void render(uint8_t *win) {
+    gfx_clear(BACK);
+    gfx_sprite(&amp;basket, basket_x, BASKET_Y, 0);
+    gfx_present(win);
+}
+
+const AccelGame accel_game = { &quot;Catch&quot;, init, update, render };</code></pre><button type="button">Copy</button></div>
+<p>Look at it, then play it:</p>
+<div class="box"><pre><code>tools/accel shot ../catch -i &quot;10:R:30&quot; -f 60    # holds right for 30 frames, saves frame 60
+tools/accel play ../catch</code></pre><button type="button">Copy</button></div>
+<p>What is going on:</p>
+<ul>
+<li><strong>A game is three functions.</strong> <code>init</code> runs once. Then, for every frame, <code>update</code> reads the
+joystick and changes the state, and <code>render</code> draws the whole picture again.</li>
+<li><strong>Colors are indices.</strong> <code>gfx_palette</code> gives each index an Atari color: the high digit is the
+hue and the low digit the brightness. <code>0x90</code> is dark blue and <code>0x9A</code> a light one. GR.10 has
+nine indices, 0 to 8.</li>
+<li><strong>Color 0 is special.</strong> It is the background and also the border around the picture.</li>
+<li><strong><code>gfx_split</code> changes a color from a row downwards.</strong> Here index 0 is six blues for the sky
+and then green for the grass: seven colors on screen that use up a single index, and the border
+follows along.</li>
+<li><strong>Sprites are text.</strong> Each digit is a color index and a dot is transparent. In GR.10 a pixel
+is much wider than it is tall. With <code>.tall = 3</code> every row is repeated three times, so the
+sprite looks on screen about as it does in the source.</li>
+</ul>
+<h3 id="tutorial-step-2-something-to-catch">Step 2: something to catch</h3>
+<div class="box long"><pre><code>// step 2 - falling apples and a score
+#include &quot;accel.h&quot;
+#include &quot;accel_gfx.h&quot;
+#include &quot;accel_pad.h&quot;
+
+enum { BACK, WHITE, YELLOW, RED, BROWN, GREEN };
+static const uint8_t colors[] = { 0x90, 0x0E, 0x1C, 0x44, 0x24, 0xC2 };
+
+static const GfxSprite apple = { 6, 6, &quot;...5..&quot;
+                                       &quot;.3333.&quot;
+                                       &quot;313333&quot;
+                                       &quot;333333&quot;
+                                       &quot;333333&quot;
+                                       &quot;.3333.&quot;, .tall = 3 };
+static const GfxSprite basket = { 14, 6, &quot;44444444444444&quot;
+                                         &quot;42424242424244&quot;
+                                         &quot;44242424242424&quot;
+                                         &quot;.424242424244.&quot;
+                                         &quot;.442424242424.&quot;
+                                         &quot;..4444444444..&quot;, .tall = 3 };
+enum { GROUND = 160, BASKET_Y = GROUND - 14, FRUITS = 3 };
+static struct { int x, y, speed; } fruit[FRUITS];          // y and speed in 1/16 of a row
+static int basket_x, score;
+static float clock_acc;
+static unsigned seed = 1;
+
+static int random_below(int n) {
+    seed = seed * 1103515245u + 12345u;
+    return (int)((seed &gt;&gt; 16) % (unsigned)n);
+}
+
+static void drop(int i) {
+    fruit[i].x = random_below((GFX_W - 12) / 2) * 2;
+    fruit[i].y = -(18 + random_below(60)) * 16;
+    fruit[i].speed = 14 + random_below(8) + score / 2;
+}
+
+static void init(void) {
+    gfx_mode(GFX_GR10);
+    gfx_palette(colors, sizeof colors);
+    for (int i = 1; i &lt; 6; i++) gfx_split(i * 27, BACK, (uint8_t)(0x90 + 2 * i));
+    gfx_split(GROUND, BACK, 0xC6);
+    basket_x = 66;
+    for (int i = 0; i &lt; FRUITS; i++) drop(i);
+}
+
+static void step(void) {                                   // exactly 1/60 s of game
+    if ((pad_held(0) &amp; PAD_LEFT) &amp;&amp; basket_x &gt; 0) basket_x -= 2;
+    if ((pad_held(0) &amp; PAD_RIGHT) &amp;&amp; basket_x &lt; GFX_W - 28) basket_x += 2;
+    for (int i = 0; i &lt; FRUITS; i++) {
+        fruit[i].y += fruit[i].speed;
+        int bottom = fruit[i].y / 16 + gfx_sprite_height(&amp;apple);
+        int center = fruit[i].x + 6;
+        if (bottom &gt;= BASKET_Y + 6 &amp;&amp; bottom &lt; BASKET_Y + 14 &amp;&amp; center &gt;= basket_x &amp;&amp; center &lt; basket_x + 28) {
+            score++;
+            drop(i);
+        } else if (bottom &gt;= GROUND + 6) drop(i);
+    }
+}
+
+static void update(const AccelInput *in, float dt) {
+    pad_update(in);
+    for (int n = pad_ticks(&amp;clock_acc, dt); n &gt; 0; n--) step();
+}
+
+static void render(uint8_t *win) {
+    gfx_clear(BACK);
+    for (int i = 0; i &lt; FRUITS; i++) gfx_sprite(&amp;apple, fruit[i].x, fruit[i].y / 16, 0);
+    gfx_sprite(&amp;basket, basket_x, BASKET_Y, 0);
+    gfx_number(4, 4, score, 3, WHITE);
+    gfx_present(win);
+}
+
+const AccelGame accel_game = { &quot;Catch&quot;, init, update, render };</code></pre><button type="button">Copy</button></div>
+<ul>
+<li><strong>Fixed steps.</strong> <code>pad_ticks</code> tells how many 1/60 s steps have gone by. If a frame ever takes
+too long, the game runs two steps instead of slowing down.</li>
+<li><strong>Fractions without floats.</strong> The RP2040 has no floating point unit, so floats are slow.
+Keeping positions in 1/16 of a row gives smooth speeds using integers only.</li>
+<li><strong>Nothing needs erasing.</strong> <code>render</code> starts from an empty picture every time.</li>
+</ul>
+<h3 id="tutorial-step-3-a-real-game">Step 3: a real game</h3>
+<p>A title screen, lives, a best score and sound turn it into a game. Copy
+<a href="#listing-catch"><code>examples/catch/main.c</code></a> over yours. The new parts:</p>
+<ul>
+<li><strong>States.</strong> <code>playing</code> tells whether to show the title or the game. <code>update</code> starts a game with
+<code>pad_pressed(0) &amp; (PAD_FIRE | PAD_START)</code>: <em>pressed</em> is true only in the frame the button goes
+down, while <em>held</em> is true all along.</li>
+<li><strong>Use <code>pad_pressed</code> in <code>update</code>, not inside <code>step</code>.</strong> A frame can run zero steps, and the
+press would be lost, or two, and it would count twice.</li>
+<li><strong>Sound.</strong> <code>snd_note</code> plays a note when you catch an apple; the pitch climbs with the score.
+<code>snd_fx</code> plays noise when you miss. <code>snd_tick</code> in <code>step</code> makes both fade away, and
+<code>snd_present(win)</code> after <code>gfx_present(win)</code> sends them to POKEY.</li>
+</ul>
+<h3 id="tutorial-on-to-the-real-thing">On to the real thing</h3>
+<div class="box"><pre><code>tools/accel check ../catch -i &quot;10:F:3,40:R:30&quot;   # is every color change on time?
+tools/accel bench ../catch -i &quot;10:F:3,40:R:30&quot;   # does it fit in a frame?
+tools/accel build ../catch                       # creates the .uf2</code></pre><button type="button">Copy</button></div>
+<p><a href="#hardware">Hardware</a> explains how to load it on the cartridge. The
+<a href="#api">API reference</a> lists everything the library offers, and
+<code>examples/sky_clash</code> shows a bigger game with its own 3D.</p>
+</section>
+<section id="api"><h2>API reference</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Header</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accel.h</code></td>
+<td>The game interface and the protocol</td>
+</tr>
+<tr>
+<td><code>accel_gfx.h</code></td>
+<td>Video modes, colors and drawing</td>
+</tr>
+<tr>
+<td><code>accel_pad.h</code></td>
+<td>Joysticks, console keys and fixed time step</td>
+</tr>
+<tr>
+<td><code>accel_snd.h</code></td>
+<td>Notes, effects and POKEY registers</td>
+</tr>
+</tbody>
+</table>
+<h3 id="api-the-game">The game</h3>
+<div class="box"><pre><code>const AccelGame accel_game = { &quot;Name&quot;, init, update, render };</code></pre><button type="button">Copy</button></div>
+<table class="stack">
+<thead>
+<tr>
+<th>Function</th>
+<th>When</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>void init(void)</code></td>
+<td data-l="When">Once, at power-up</td>
+<td data-l="What to do">Choose the video mode, build tables, set the initial state</td>
+</tr>
+<tr>
+<td><code>void update(const AccelInput *in, float dt)</code></td>
+<td data-l="When">Before every frame</td>
+<td data-l="What to do">Read input and advance the game. <code>dt</code> is the time since the last frame, in seconds</td>
+</tr>
+<tr>
+<td><code>void render(uint8_t *win)</code></td>
+<td data-l="When">After <code>update</code></td>
+<td data-l="What to do">Draw the whole frame and finish with <code>gfx_present(win)</code> and <code>snd_present(win)</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>AccelInput</code> has the raw joysticks and console keys (use <code>accel_pad.h</code> instead), <code>key</code>, the last
+keyboard key as an Atari <code>CH</code> code or <code>$FF</code>, and <code>fps</code>, the measured frames per second. <code>play</code>
+does not send keyboard keys yet.</p>
+<p>Keep the state in static variables. There is no file system, and <code>malloc</code> is best avoided.</p>
+<h3 id="api-video">Video</h3>
+<p>You draw on an image of <strong>160 columns by 184 rows</strong>, <code>gfx_pixels[row][column]</code>, with one color
+index per byte. (0, 0) is the top left corner. <code>gfx_present</code> converts it for the chosen mode:</p>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th><code>GFX_GR10</code></th>
+<th><code>GFX_MODE_E</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Colors</td>
+<td data-l="GFX_GR10">9 (indices 0-8)</td>
+<td data-l="GFX_MODE_E">4 (indices 0-3)</td>
+</tr>
+<tr>
+<td>Pixels across</td>
+<td data-l="GFX_GR10">80: each pair of columns is one</td>
+<td data-l="GFX_MODE_E">160</td>
+</tr>
+<tr>
+<td>Good for</td>
+<td data-l="GFX_GR10">Color, sprites, 3D</td>
+<td data-l="GFX_MODE_E">Fine detail, text</td>
+</tr>
+</tbody>
+</table>
+<p>Coordinates are the same in both, so you can switch and compare.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Function</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gfx_mode(mode)</code></td>
+<td>Selects the mode and resets palette, splits, remap, pair rule and clip</td>
+</tr>
+<tr>
+<td><code>gfx_current_mode()</code></td>
+<td>The current mode</td>
+</tr>
+<tr>
+<td><code>gfx_palette(colors, count)</code></td>
+<td>Atari colors for indices 0 to count - 1</td>
+</tr>
+<tr>
+<td><code>gfx_color(index, color)</code></td>
+<td>Changes one index</td>
+</tr>
+<tr>
+<td><code>gfx_remap(map)</code></td>
+<td>Translates the 16 possible values before showing them. <code>NULL</code> turns it off</td>
+</tr>
+<tr>
+<td><code>gfx_pair(rule)</code></td>
+<td>GR.10: which column of each pair wins. By default the left one, unless it is color 0</td>
+</tr>
+<tr>
+<td><code>gfx_present(win)</code></td>
+<td>Writes the frame. Call it once, at the end of <code>render</code></td>
+</tr>
+</tbody>
+</table>
+<p>An <strong>Atari color</strong> is <code>$HL</code>: <code>H</code> is the hue (0 gray, 1 yellow, 3 orange, 4 red, 6 purple, 9 blue,
+C green) and <code>L</code> the brightness, an even number from 0 to E.</p>
+<h4 id="api-color-splits">Color splits</h4>
+<p><code>gfx_split(row, index, color)</code> changes what an index shows from that row to the bottom. That is
+how you get skies with gradients, a separate palette for the score, or far more than nine colors
+on screen. Splits stay until <code>gfx_splits_clear()</code> or <code>gfx_mode()</code>. You can move one in every frame
+by clearing and setting them again.</p>
+<ul>
+<li>Up to 16 different rows and 64 changes in total. It returns 0 if one does not fit or is not
+valid.</li>
+<li>Rows go from 1 to 183. For the top of the screen use <code>gfx_color</code>.</li>
+<li><strong>Only some indices change cleanly:</strong> 0, 1 and 2 in mode E; 0, 4, 5 and 8 in GR.10. The others
+are written while the row is already being shown, so part of that row keeps the old color. That
+is harmless if the row does not use them there.</li>
+</ul>
+<h4 id="api-drawing">Drawing</h4>
+<table class="stack">
+<thead>
+<tr>
+<th>Function</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gfx_clear(c)</code></td>
+<td>Fills the image</td>
+</tr>
+<tr>
+<td><code>gfx_pixel(x, y, c)</code></td>
+<td>One pixel</td>
+</tr>
+<tr>
+<td><code>gfx_rect(x, y, w, h, c)</code></td>
+<td>Filled rectangle</td>
+</tr>
+<tr>
+<td><code>gfx_line(x0, y0, x1, y1, c)</code></td>
+<td>Line. Keep the ends near the screen: it walks through every point</td>
+</tr>
+<tr>
+<td><code>gfx_poly(points, n, c)</code></td>
+<td>Filled convex polygon of 3 to 16 vertices, in either direction</td>
+</tr>
+<tr>
+<td><code>gfx_poly_q8(points, n, c)</code></td>
+<td>Same, with coordinates in 1/256 of a pixel, for smooth motion</td>
+</tr>
+<tr>
+<td><code>gfx_clip(x, y, w, h)</code>, <code>gfx_clip_reset()</code></td>
+<td>Limits everything above except <code>gfx_clear</code></td>
+</tr>
+</tbody>
+</table>
+<p>Everything can be partly or completely off the screen. Shapes that share an edge neither overlap
+nor leave gaps.</p>
+<h4 id="api-sprites">Sprites</h4>
+<div class="box"><pre><code>static const GfxSprite ball = { 4, 3, &quot;.11.&quot;
+                                      &quot;1221&quot;
+                                      &quot;.11.&quot;, .tall = 3 };
+gfx_sprite(&amp;ball, x, y, 0);</code></pre><button type="button">Copy</button></div>
+<p>Width, height and one character per pixel: <code>0</code>-<code>9</code> and <code>A</code>-<code>F</code> are color indices, anything else
+is transparent. <code>.tall</code> repeats every row, to make up for the wide pixels: 3 looks right in GR.10
+and 2 in mode E. Leave it out to use all the vertical detail.</p>
+<ul>
+<li>The last argument can be <code>GFX_FLIP_X</code>, <code>GFX_FLIP_Y</code> or both with <code>|</code>.</li>
+<li>In GR.10 a sprite pixel covers two columns and the position is rounded to an even column.</li>
+<li><code>gfx_sprite_width(&amp;s)</code> and <code>gfx_sprite_height(&amp;s)</code> return the size on the image.</li>
+</ul>
+<h4 id="api-text">Text</h4>
+<table class="stack">
+<thead>
+<tr>
+<th>Function</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gfx_text(x, y, s, c)</code></td>
+<td>20 characters per line, 15 rows tall</td>
+</tr>
+<tr>
+<td><code>gfx_text_center(y, s, c)</code></td>
+<td>Centered</td>
+</tr>
+<tr>
+<td><code>gfx_number(x, y, value, digits, c)</code></td>
+<td>With leading zeros. Negative numbers show as 0</td>
+</tr>
+<tr>
+<td><code>gfx_text_ex(x, y, s, c, sx, sy)</code></td>
+<td>Any size: columns and rows per font pixel (3 x 5 font)</td>
+</tr>
+<tr>
+<td><code>gfx_text_width(s, sx)</code></td>
+<td>Width in columns. <code>gfx_text</code> uses <code>sx</code> = 2</td>
+</tr>
+</tbody>
+</table>
+<p>The font has letters (always uppercase), digits, space and <code>! ' - . / : &lt; &gt;</code>. Any other character
+is left blank.</p>
+<h3 id="api-input">Input</h3>
+<p>Call <code>pad_update(in)</code> once, at the start of <code>update</code>.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Function</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pad_held(joystick)</code></td>
+<td>Buttons that are down. <code>joystick</code> is 0 or 1</td>
+</tr>
+<tr>
+<td><code>pad_pressed(joystick)</code></td>
+<td>Buttons that went down in this frame</td>
+</tr>
+<tr>
+<td><code>pad_ticks(&amp;accumulator, dt)</code></td>
+<td>How many 1/60 s steps to simulate in this frame</td>
+</tr>
+</tbody>
+</table>
+<p>Buttons: <code>PAD_UP</code>, <code>PAD_DOWN</code>, <code>PAD_LEFT</code>, <code>PAD_RIGHT</code>, <code>PAD_FIRE</code> and, on joystick 0,
+<code>PAD_START</code>, <code>PAD_SELECT</code> and <code>PAD_OPTION</code>. RESET belongs to the Atari and restarts only its side.</p>
+<p>Read <code>pad_pressed</code> in <code>update</code> and not inside the steps counted by <code>pad_ticks</code>: a frame can have
+zero or two steps.</p>
+<h3 id="api-sound">Sound</h3>
+<p>POKEY has four channels, 0 to 3.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Function</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>snd_note(channel, note, volume, frames)</code></td>
+<td>A pure tone that fades out. <code>NOTE_C3</code> to <code>NOTE_B6</code>, sharps with S: <code>NOTE_FS4</code></td>
+</tr>
+<tr>
+<td><code>snd_fx(channel, &amp;fx)</code></td>
+<td>An effect, see below</td>
+</tr>
+<tr>
+<td><code>snd_tick()</code></td>
+<td>Advances everything that is playing. Once per 1/60 s</td>
+</tr>
+<tr>
+<td><code>snd_present(win)</code></td>
+<td>Sends the registers. After <code>gfx_present</code></td>
+</tr>
+<tr>
+<td><code>snd_busy(channel)</code></td>
+<td>Whether something is still playing</td>
+</tr>
+<tr>
+<td><code>snd_stop()</code></td>
+<td>Silence</td>
+</tr>
+<tr>
+<td><code>snd_set(channel, audf, audc)</code>, <code>snd_ctl(audctl)</code></td>
+<td>Raw registers, for your own engine</td>
+</tr>
+</tbody>
+</table>
+<div class="box"><pre><code>static const SndFx laser = { .pitch = 20, .shape = SND_PURE, .volume = 12, .slide = 5, .frames = 20 };</code></pre><button type="button">Copy</button></div>
+<p><code>pitch</code> is POKEY's divider, so <strong>lower values sound higher</strong>. <code>slide</code> is added on every tick. The
+volume fades evenly from <code>volume</code> to silence in <code>frames</code> ticks. <code>shape</code> is <code>SND_PURE</code> for notes,
+<code>SND_BUZZ</code> for engines or <code>SND_NOISE</code> for explosions.</p>
+<p>POKEY's divider has 8 bits, so high notes are only approximate: up to a third of a semitone off
+at <code>NOTE_C6</code>, and more above it.</p>
+<h3 id="api-keeping-things-in-flash">Keeping things in flash</h3>
+<p>The whole program is copied to RAM at power-up because it runs faster there. Large tables, or code
+that only runs at the start, can stay in flash:</p>
+<div class="box"><pre><code>static const uint8_t ACCEL_FLASH_DATA(level_map)[8192] = { ... };
+ACCEL_FLASH_CODE static void build_tables(void) { ... }</code></pre><button type="button">Copy</button></div>
+</section>
+<section id="colors"><h2>Colors</h2>
+<p>The 128 colors of the GTIA, for <code>gfx_palette</code>, <code>gfx_color</code> and
+<code>gfx_split</code>. Rows are hues and columns are brightness. Click one to copy its value. Your TV will
+show them a little differently.</p>
+<div id="swatches"></div><p id="picked" role="status"></p></section>
+<section id="tools"><h2>Tools</h2>
+<p><code>tools/accel &lt;command&gt; &lt;game folder&gt;</code>. Every command has <code>--help</code>. Results go to the <code>build/</code>
+folder inside the game.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new &lt;folder&gt;</code></td>
+<td>Creates a game from the <code>hello</code> example</td>
+</tr>
+<tr>
+<td><code>shot &lt;game&gt;</code></td>
+<td>Runs the game on the PC and saves one frame as PNG</td>
+</tr>
+<tr>
+<td><code>play &lt;game&gt;</code></td>
+<td>Opens a window with the game on an emulated 800XL</td>
+</tr>
+<tr>
+<td><code>check &lt;game&gt;</code></td>
+<td>Compares every frame on the emulated Atari with the ideal picture</td>
+</tr>
+<tr>
+<td><code>bench &lt;game&gt;</code></td>
+<td>Measures frame times on a simulated RP2040</td>
+</tr>
+<tr>
+<td><code>build &lt;game&gt;</code></td>
+<td>Builds <code>&lt;game&gt;-&lt;board&gt;.uf2</code> and shows the RAM used</td>
+</tr>
+<tr>
+<td><code>flash &lt;game&gt;</code></td>
+<td>Builds and loads it with picotool</td>
+</tr>
+<tr>
+<td><code>setup emulator</code>, <code>setup bench</code></td>
+<td>Downloads and prepares the optional tools</td>
+</tr>
+<tr>
+<td><code>doctor</code></td>
+<td>Shows which requirements are installed</td>
+</tr>
+</tbody>
+</table>
+<h3 id="tools-scripted-input">Scripted input</h3>
+<p><code>shot</code>, <code>check</code> and <code>bench</code> take <code>-i</code> with the buttons to press: <code>frame:buttons:length</code>, separated
+by commas.</p>
+<div class="box"><pre><code>tools/accel shot my_game -i &quot;10:S:5,60:RF:30&quot; -f 80</code></pre><button type="button">Copy</button></div>
+<p>This presses START at frame 10 for 5 frames, and right plus the trigger from frame 60 to 89.</p>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Buttons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Joystick 1</td>
+<td><code>U</code> <code>D</code> <code>L</code> <code>R</code>, trigger <code>F</code></td>
+</tr>
+<tr>
+<td>Joystick 2</td>
+<td><code>u</code> <code>d</code> <code>l</code> <code>r</code>, trigger <code>f</code></td>
+</tr>
+<tr>
+<td>Console</td>
+<td><code>S</code> START, <code>E</code> SELECT, <code>O</code> OPTION</td>
+</tr>
+</tbody>
+</table>
+<h3 id="tools-shot">shot</h3>
+<ul>
+<li><code>-f 80</code> chooses the frame (60 by default), <code>-o file.png</code> the output and <code>--scale 3</code> the zoom.</li>
+<li>The game is compiled with address and undefined behavior checks: an array overrun stops with
+the line number instead of corrupting memory. <code>--fast</code> turns them off.</li>
+<li>It also stops if a frame is not valid, for example if the game writes over the BIOS.</li>
+<li>The preview only draws ANTIC modes D, E and F. For text modes use <code>play</code>.</li>
+</ul>
+<h3 id="tools-check">check</h3>
+<p>The preview is ideal, while the emulator reproduces ANTIC and GTIA cycle by cycle. If a color
+change arrives too late, both differ:</p>
+<div class="box"><pre><code>frame 1: 1888 pixels differ, first at scan line 60 (image row 20), column 1</code></pre><button type="button">Copy</button></div>
+<p>This usually means a <code>gfx_split</code> on an index that does not change cleanly
+(<a href="#api-color-splits">see which ones do</a>).</p>
+<p><code>-s 20</code> sets the seconds. <code>--frames folder</code> also saves every frame and the sound, which you can
+turn into a video:</p>
+<div class="box"><pre><code>ffmpeg -framerate 60 -i folder/f%05d.ppm -i folder/sound.wav -pix_fmt yuv420p game.mp4</code></pre><button type="button">Copy</button></div>
+<h3 id="tools-play-and-render-time">play and render time</h3>
+<p>Your computer is much faster than the Pico, so <code>play</code> and <code>check</code> assume a fixed time per frame:
+12 ms unless you pass <code>--render-ms</code>. Pass the worst case reported by <code>bench</code> to feel the real
+speed. The title bar shows the frames per second.</p>
+<h3 id="tools-bench">bench</h3>
+<p>It runs the actual RP2040 code in <a href="https://github.com/wokwi/rp2040js">rp2040js</a> and scales the
+result to the cartridge's 250 MHz. Give it a script that reaches the busiest part of the game,
+and use <code>-n</code> for more frames. It is an estimate: the simulator does not model the flash cache, so
+code and data kept in flash will be slower on the real chip.</p>
+<h3 id="tools-environment-variables">Environment variables</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Variable</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PICO_SDK_PATH</code></td>
+<td>Pico SDK folder, required by <code>build</code>, <code>flash</code> and <code>bench</code></td>
+</tr>
+<tr>
+<td><code>ACCEL_ATARI800</code></td>
+<td>An atari800 folder already patched and built, instead of <code>build/atari800</code></td>
+</tr>
+<tr>
+<td><code>CC</code></td>
+<td>C compiler for the PC programs</td>
+</tr>
+<tr>
+<td><code>CMAKE_BUILD_PARALLEL_LEVEL</code></td>
+<td>Limits how many files are compiled at once</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="performance"><h2>Performance</h2>
+<h3 id="performance-time">Time</h3>
+<p>The Atari takes a new frame at each vertical blank, 60 times per second, so <code>update</code> plus
+<code>render</code> have <strong>16.7 ms</strong>. If a frame takes longer, the Atari shows the previous one again and the
+game drops to 30 frames per second until it catches up. Aim for a worst case below 15 ms.</p>
+<p>Measured with <code>tools/accel bench</code> at 250 MHz:</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Example</th>
+<th>Average</th>
+<th>Worst</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hello</code></td>
+<td data-l="Average">1.0 ms</td>
+<td data-l="Worst">1.0 ms</td>
+</tr>
+<tr>
+<td><code>catch</code></td>
+<td data-l="Average">1.1 ms</td>
+<td data-l="Worst">1.1 ms</td>
+</tr>
+<tr>
+<td><code>sky_clash</code></td>
+<td data-l="Average">3.0 ms</td>
+<td data-l="Worst">3.3 ms</td>
+</tr>
+</tbody>
+</table>
+<p>These are simulated figures, not measured on hardware. Most of the first two is
+<code>gfx_clear</code> and <code>gfx_present</code>, which cost the same in any game.</p>
+<p>Where time goes, and what to do:</p>
+<ul>
+<li><strong>Floats.</strong> The RP2040 has no floating point unit. Use integers in 1/16 or 1/256 units, and
+leave floats for things that happen a few times per frame.</li>
+<li><strong>Pixels.</strong> Large areas are fast, because every row is one <code>memset</code>. Many tiny shapes cost more
+than a few big ones.</li>
+<li><strong>Divisions</strong> are cheap for a microcontroller: the RP2040 does them in hardware.</li>
+<li><strong>Slow setup.</strong> <code>init</code> can take as long as it needs, but the Atari shows the boot screen until
+the first frame.</li>
+</ul>
+<h3 id="performance-memory">Memory</h3>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>RP2040</th>
+<th>RP2350</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAM</td>
+<td data-l="RP2040">264 KB</td>
+<td data-l="RP2350">520 KB</td>
+</tr>
+<tr>
+<td>Used by <code>hello</code>, all included</td>
+<td data-l="RP2040">62 KB</td>
+<td data-l="RP2350">62 KB</td>
+</tr>
+</tbody>
+</table>
+<p>About 46 KB of that are the image and the two windows. Code counts as well, because it runs from
+RAM. <code>tools/accel build</code> prints the total. Move large tables to flash with <code>ACCEL_FLASH_DATA</code>.</p>
+<h3 id="performance-what-the-platform-cannot-do">What the platform cannot do</h3>
+<ul>
+<li><strong>The cartridge cannot write to the Atari's memory.</strong> The Atari runs a small fixed program and
+shows what the Pico leaves in an 8 KB window.</li>
+<li><strong>The image uses almost all of the window:</strong> 7,360 of the 7,424 free bytes. Adding player/missile
+graphics or character sets to a full image requires your own layout
+(see <a href="#protocol">Protocol</a>).</li>
+<li><strong>Two joysticks</strong>, console keys and one keyboard key per frame. No paddles.</li>
+<li><strong>Nothing is saved</strong> when the power goes off.</li>
+<li><strong>NTSC only.</strong> Colors and timing assume 262 lines and 60 frames per second.</li>
+<li><strong>One game per cartridge.</strong> To change games you flash another <code>.uf2</code>.</li>
+</ul>
+</section>
+<section id="hardware"><h2>Hardware</h2>
+<h3 id="hardware-boards">Boards</h3>
+<table class="stack">
+<thead>
+<tr>
+<th><code>-b</code></th>
+<th>Board</th>
+<th>Chip</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a8picocart</code> (default)</td>
+<td data-l="Board"><a href="https://github.com/robinhedwards/A8PicoCart">A8PicoCart</a>, with its "purple" Pico clone</td>
+<td data-l="Chip">RP2040</td>
+</tr>
+<tr>
+<td><code>pico2</code></td>
+<td data-l="Board">An A8PicoCart with an RP2350 clone that has the same pins as the purple one</td>
+<td data-l="Chip">RP2350</td>
+</tr>
+<tr>
+<td><code>accel_pcb</code></td>
+<td data-l="Board">ACCEL board: a standard Pico 2 behind 74LVC buffers</td>
+<td data-l="Chip">RP2350</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Never flash one board's firmware onto another.</strong> The A8PicoCart build drives GP26 and GP27.
+On the ACCEL board those pins receive R/W and /S5 from a buffer: two outputs would fight each
+other and could be damaged. The board is in the file name for this reason.</p>
+</blockquote>
+<blockquote>
+<p><strong>Do not put an official Raspberry Pi Pico or Pico 2 in an A8PicoCart.</strong> It fits, but some pins
+have other functions (the cartridge needs GP23-GP25, which the official boards do not expose), and
+it can damage the Pico and the Atari. The official Pico 2 is only for the ACCEL board.</p>
+</blockquote>
+<p>The pins are in <code>core/pinout.h</code>. See the <a href="#overview-status">README</a> for what
+has been tested on real hardware.</p>
+<h4 id="hardware-the-a8picocart">The A8PicoCart</h4>
+<p>It was designed by Robin Edwards. The <a href="https://github.com/robinhedwards/A8PicoCart">A8PicoCart repository</a>
+has what you need to build one: board and case files, assembly notes, which Pico clone to buy, its
+manual and the original multicart firmware, which you will need to go back.</p>
+<h3 id="hardware-flashing">Flashing</h3>
+<blockquote>
+<p><strong>Never have the cartridge connected to USB and to the Atari at the same time.</strong> It can damage both
+the Atari and the computer.</p>
+</blockquote>
+<p>Flashing replaces the firmware in the cartridge, including the original A8PicoCart multicart. To go
+back you flash the original <code>.uf2</code>, so <strong>keep a copy of it, and back up the files on the
+cartridge's drive, before you start</strong>.</p>
+<ol type="1">
+<li>Turn off the Atari and take the cartridge out.</li>
+<li>Hold BOOTSEL while you connect the USB cable. A drive called <code>RPI-RP2</code> appears (<code>RP2350</code> with
+that chip). Once an ACCEL game is installed, connecting USB with the cartridge out of the Atari is
+enough.</li>
+<li>Run <code>tools/accel flash my_game</code>, or copy the <code>.uf2</code> to the drive.</li>
+<li>Disconnect USB, insert the cartridge with the Atari off, and turn it on.</li>
+</ol>
+<p>If copying the file seems to fail, check with <code>picotool verify my_game-a8picocart.uf2</code> before you
+blame the file: some systems report an error when the board restarts by itself.</p>
+<h3 id="hardware-the-screen-stays-black">The screen stays black</h3>
+<p>Until the first frame arrives, the Atari shows a text screen that tells how far it got. With a
+game that works it is gone almost at once.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>What you see</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FIRST FRAME: READY, NOT TAKEN BY VBI</code></td>
+<td>The game works, but the Atari does not ask for frames</td>
+</tr>
+<tr>
+<td><code>GAME: IN INIT</code></td>
+<td>The game is stuck, or still working, in its <code>init</code></td>
+</tr>
+<tr>
+<td><code>GAME: INIT OK</code>, <code>FIRST FRAME: NO</code></td>
+<td>It is stuck in the first <code>update</code> or <code>render</code></td>
+</tr>
+<tr>
+<td><code>CORE 1: NOT STARTED</code></td>
+<td>The second core did not start</td>
+</tr>
+<tr>
+<td>Red background, no text</td>
+<td>The BIOS started but the vertical blank routine did not run</td>
+</tr>
+<tr>
+<td>Yellow background</td>
+<td>The Atari does not read the <code>$D5xx</code> registers correctly: check the contacts</td>
+</tr>
+<tr>
+<td>Nothing at all, or BASIC</td>
+<td>The Atari does not see the cartridge</td>
+</tr>
+</tbody>
+</table>
+<p>Then try, in this order:</p>
+<ol type="1">
+<li>The same game with <code>tools/accel check</code>. If it fails there, it is not the hardware.</li>
+<li><code>examples/hello</code>, to rule out your game.</li>
+<li>The original firmware of the cartridge. If that fails as well, clean the contacts and reseat it.</li>
+</ol>
+<p>Some TVs take a few seconds to lock on to the signal, and composite video shifts colors: trust the
+text rather than the exact hue.</p>
+</section>
+<section id="protocol"><h2>Protocol</h2>
+<p>This is how the two machines work together. Games that use the library do not need it. Read it to
+drive ANTIC yourself or to change the core.</p>
+<div class="box long"><pre><code>Atari 800XL (fixed BIOS)                     Pico (cartridge)
+------------------------                     ----------------
+ANTIC &lt;- display list and screen by DMA ---- core 0: serves the bus cycle by cycle
+VBI   -&gt; joysticks, console, key ---------&gt;  registers $D501-$D504
+VBI   -&gt; if $D508 = 1, writes $D500 ------&gt;  swaps the two windows
+VBI   &lt;- sound, 9 colors, width, PRIOR, CHBASE
+DLI   &lt;- 9 colors and CHBASE for each band
+                                             core 1: update + render into the back window</code></pre><button type="button">Copy</button></div>
+<p>The 6502 never copies any part of the picture. Display list, colors and sound travel inside the
+window, so they always change together with the image.</p>
+<h3 id="protocol-the-window-a000-bfff">The window: <code>$A000-$BFFF</code></h3>
+<p>There are two windows of 8 KB. The Atari sees the <em>front</em> one, while the game writes the <em>back</em> one.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Atari</th>
+<th>Offset</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$A000-$BCFF</code></td>
+<td data-l="Offset"><code>WIN_FREE</code></td>
+<td data-l="Contents">7,424 bytes for the game: screen memory, character sets, DLI code</td>
+</tr>
+<tr>
+<td><code>$BD00-$BDFF</code></td>
+<td data-l="Offset"><code>WIN_DL</code></td>
+<td data-l="Contents">Display list. SDLSTL always points here</td>
+</tr>
+<tr>
+<td><code>$BE00-$BEFF</code></td>
+<td data-l="Offset"><code>WIN_PAGE</code></td>
+<td data-l="Contents">Frame page</td>
+</tr>
+<tr>
+<td><code>$BF00-$BFFF</code></td>
+<td data-l="Offset"><code>WIN_BIOS</code></td>
+<td data-l="Contents">BIOS and cartridge header. Read only</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A display list must end with <code>$41</code> (JVB) back to <code>$BD00</code>.</li>
+<li>ANTIC cannot cross a 4 KB boundary while it reads a line: use an LMS at <code>$B000</code>. The library puts
+the image at <code>$A010</code> so that row 102 starts exactly there.</li>
+<li>A back window still holds the frame from two swaps ago. Write everything you use.</li>
+</ul>
+<h3 id="protocol-frame-page">Frame page</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Offset</th>
+<th>Name</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$00-$08</code></td>
+<td data-l="Name"><code>PG_AUDIO</code></td>
+<td data-l="Contents">AUDF1, AUDC1 ... AUDF4, AUDC4, AUDCTL</td>
+</tr>
+<tr>
+<td><code>$10-$18</code></td>
+<td data-l="Name"><code>PG_COLOR</code></td>
+<td data-l="Contents">COLPM0-3, COLPF0-3, COLBK: the colors at the top of the screen</td>
+</tr>
+<tr>
+<td><code>$19</code></td>
+<td data-l="Name"><code>PG_DMACTL</code></td>
+<td data-l="Contents">SDMCTL: <code>$21</code> narrow, <code>$22</code> normal, <code>$23</code> wide playfield</td>
+</tr>
+<tr>
+<td><code>$1A</code></td>
+<td data-l="Name"><code>PG_PRIOR</code></td>
+<td data-l="Contents">GPRIOR. Bits 6-7 choose the GTIA mode: <code>$80</code> is GR.10</td>
+</tr>
+<tr>
+<td><code>$1B</code></td>
+<td data-l="Name"><code>PG_CHBASE</code></td>
+<td data-l="Contents">CHBAS. <code>$E0</code> is the character set in ROM</td>
+</tr>
+<tr>
+<td><code>$1E-$1F</code></td>
+<td data-l="Name"><code>PG_DLIVEC</code></td>
+<td data-l="Contents">Address of your own DLI code, or 0 to use the tables</td>
+</tr>
+<tr>
+<td><code>$20-$2F</code></td>
+<td data-l="Name"><code>DLI_TAB_BK</code></td>
+<td data-l="Contents">COLBK for each DLI</td>
+</tr>
+<tr>
+<td><code>$30-$6F</code></td>
+<td data-l="Name"><code>DLI_TAB_PF(0..3)</code></td>
+<td data-l="Contents">COLPF0-3 for each DLI</td>
+</tr>
+<tr>
+<td><code>$70-$AF</code></td>
+<td data-l="Name"><code>DLI_TAB_PM(0..3)</code></td>
+<td data-l="Contents">COLPM0-3 for each DLI</td>
+</tr>
+<tr>
+<td><code>$B0-$BF</code></td>
+<td data-l="Name"><code>DLI_TAB_CHBASE</code></td>
+<td data-l="Contents">CHBASE for each DLI</td>
+</tr>
+</tbody>
+</table>
+<p>Leave the remaining bytes at 0.</p>
+<h4 id="protocol-table-dlis">Table DLIs</h4>
+<p>Set bit 7 on a display list instruction to get a DLI on its last line. The BIOS takes the next entry
+of every table, up to 16 per frame, waits for WSYNC and writes, in this order: COLBK, COLPM0,
+COLPF0, COLPF1, COLPF2, COLPF3, COLPM1, COLPM2, COLPM3 and CHBASE. In a 40 byte wide bitmap mode the
+first four arrive before the line becomes visible. In GR.10 the border and blank lines show COLPM0,
+not COLBK.</p>
+<h4 id="protocol-your-own-dli-code">Your own DLI code</h4>
+<p>If the high byte of <code>PG_DLIVEC</code> is not 0, the DLIs of that frame run the 6502 code at that address,
+which the game wrote into the free area. It can change colors on every line or use player graphics.
+The code must:</p>
+<ul>
+<li>save and restore A, X and Y, and end with RTI,</li>
+<li>finish before scan line 248,</li>
+<li>make at most six register writes per line. More than that arrive late.</li>
+</ul>
+<h3 id="protocol-registers-d5xx">Registers: <code>$D5xx</code></h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Address</th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$D500</code></td>
+<td>W</td>
+<td>Swap windows, if a frame is ready</td>
+</tr>
+<tr>
+<td><code>$D501</code>, <code>$D502</code></td>
+<td>W</td>
+<td>Joysticks 0 and 1: bits 0-3 STICK, bit 4 STRIG (0 = pressed)</td>
+</tr>
+<tr>
+<td><code>$D503</code></td>
+<td>W</td>
+<td>CONSOL: START, SELECT and OPTION in bits 0-2 (0 = pressed)</td>
+</tr>
+<tr>
+<td><code>$D504</code></td>
+<td>W</td>
+<td>Keyboard code (<code>CH</code>), or <code>$FF</code>. The Pico keeps the last key until the next frame</td>
+</tr>
+<tr>
+<td><code>$D508</code></td>
+<td>R</td>
+<td>Bit 0: a frame is ready</td>
+</tr>
+<tr>
+<td><code>$D509</code></td>
+<td>R</td>
+<td>Protocol version: 3</td>
+</tr>
+</tbody>
+</table>
+<p>Any other read returns <code>$FF</code>.</p>
+<h3 id="protocol-example-without-the-library">Example without the library</h3>
+<p>A text screen with the characters in the Atari's ROM:</p>
+<div class="box long"><pre><code>static void render(uint8_t *win) {
+    static const uint8_t dl[] = {
+        0x70, 0x70, 0x70,                                                // 24 blank lines
+        0x42, ATARI_ADDR(WIN_FREE) &amp; 0xFF, ATARI_ADDR(WIN_FREE) &gt;&gt; 8,    // GR.0 line at $A000
+        0x41, ATARI_ADDR(WIN_DL) &amp; 0xFF, ATARI_ADDR(WIN_DL) &gt;&gt; 8,        // wait for the VBI
+    };
+    memcpy(win + WIN_DL, dl, sizeof dl);
+    memset(win + WIN_FREE, 0, 40);
+    const char *text = &quot;RAW ANTIC&quot;;
+    for (int i = 0; text[i]; i++) win[WIN_FREE + i] = (uint8_t)(text[i] - 32);   // screen codes
+    uint8_t *pg = win + WIN_PAGE;
+    memset(pg, 0, 256);
+    pg[PG_COLOR + C_PF1] = 0x0E;
+    pg[PG_COLOR + C_PF2] = 0x94;
+    pg[PG_DMACTL] = 0x22;
+    pg[PG_CHBASE] = 0xE0;
+}</code></pre><button type="button">Copy</button></div>
+<h3 id="protocol-changing-the-protocol">Changing the protocol</h3>
+<p><code>ACCEL_PROTOCOL_VERSION</code> is stored in the core and checked by the BIOS, which turns the background
+yellow if they differ. The BIOS and the core travel in the same <code>.uf2</code>, so they always match, but a
+change also affects <code>core/bios.s</code>, <code>core/main.c</code>, <code>emulator/cart.c</code> and <code>host/preview.h</code>. After you
+edit the BIOS, run <code>tools/build_bios.sh</code> (requires <a href="https://cc65.github.io">cc65</a>).</p>
+</section>
+<section id="contributing"><h2>Contributing</h2>
+<h3 id="contributing-tests">Tests</h3>
+<div class="box"><pre><code>tests/run.sh               # a C compiler and Python are enough
+tests/run.sh --emulator    # also compares the examples on the emulated Atari</code></pre><button type="button">Copy</button></div>
+<p>They cover the library, the examples, every listing in the tutorial and <code>accel new</code>. Two examples
+are compared with a fingerprint of everything they write (<code>tests/golden.txt</code>). If you meant to
+change the picture or the sound, look at the result with <code>tools/accel shot</code> and then run
+<code>tests/run.sh --update</code>.</p>
+<h3 id="contributing-manual">Manual</h3>
+<p><code>docs/manual.html</code> is generated from the Markdown files. After you edit them, run
+<code>tools/build_manual.py</code> (requires <a href="https://pandoc.org">pandoc</a>). The tests tell you if you forget.</p>
+<h3 id="contributing-layout">Layout</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Folder</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core/</code></td>
+<td>BIOS, bus loop, protocol and pins. Games never change it</td>
+</tr>
+<tr>
+<td><code>lib/</code></td>
+<td>What games use. Only depends on <code>core/accel.h</code></td>
+</tr>
+<tr>
+<td><code>host/</code></td>
+<td>ANTIC preview and scripted input for the PC</td>
+</tr>
+<tr>
+<td><code>emulator/</code></td>
+<td>Cartridge model for atari800. <strong>GPL</strong>: do not copy code from here to other folders</td>
+</tr>
+<tr>
+<td><code>tools/</code>, <code>cmake/</code></td>
+<td>The <code>accel</code> command and the Pico build</td>
+</tr>
+<tr>
+<td><code>examples/</code>, <code>docs/</code>, <code>tests/</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="contributing-rules">Rules</h3>
+<ul>
+<li><strong><code>bus_loop</code> in <code>core/main.c</code> is timing critical.</strong> Changes to it, to the pins or to the BIOS must
+be tried on a real Atari. Say which machine and board you used.</li>
+<li>Library functions must not allocate memory or use floats per pixel.</li>
+<li>Everything that a game can see is documented in its header and in <code>docs/api.md</code>.</li>
+<li>C11, four spaces, English names and comments. NTSC only.</li>
+<li>Contribute only work of your own, or with a license compatible with MIT. No commercial ROMs, and
+no graphics, music or code taken from existing games.</li>
+</ul>
+</section>
+<section id="listings"><h2>Listings</h2>
+<p>The complete source of the two smaller examples. Sky Clash is in <code>examples/sky_clash/main.c</code>.</p><h3 id="listing-hello">examples/hello/main.c</h3><details><summary>Show the code</summary><div class="box long"><pre><code>// hello - the smallest complete ACCEL game. "tools/accel new" copies this file.
+#include "accel.h"
+#include "accel_gfx.h"
+#include "accel_pad.h"
+#include "accel_snd.h"
+
+enum { SKY, WHITE, YELLOW, RED };                          // color indices
+static const uint8_t colors[] = { 0x94, 0x0E, 0x1C, 0x36 };   // and their Atari colors
+
+static const GfxSprite face = { 9, 9, "..22222.."
+                                      ".2222222."
+                                      "222222222"
+                                      "220222022"
+                                      "222222222"
+                                      "202222202"
+                                      "220000022"
+                                      ".2222222."
+                                      "..22222..", .tall = 3 };
+
+static const SndFx beep = { .pitch = 60, .shape = SND_PURE, .volume = 10, .slide = -2, .frames = 12 };
+
+static int x, y;
+
+static void init(void) {
+    gfx_mode(GFX_GR10);                                    // 9 colors
+    gfx_palette(colors, sizeof colors);
+    for (int i = 0; i &lt; 4; i++)                            // the sky gets lighter further down
+        gfx_split(40 + 36 * i, SKY, (uint8_t)(0x96 + 2 * i));
+    snd_stop();
+    x = 72;
+    y = 100;
+}
+
+static void update(const AccelInput *in, float dt) {
+    (void)dt;
+    pad_update(in);
+    int held = pad_held(0);
+    if ((held &amp; PAD_LEFT) &amp;&amp; x &gt; 0) x -= 2;
+    if ((held &amp; PAD_RIGHT) &amp;&amp; x &lt; GFX_W - gfx_sprite_width(&amp;face)) x += 2;
+    if ((held &amp; PAD_UP) &amp;&amp; y &gt; 40) y -= 2;
+    if ((held &amp; PAD_DOWN) &amp;&amp; y &lt; GFX_H - gfx_sprite_height(&amp;face)) y += 2;
+    if (pad_pressed(0) &amp; PAD_FIRE) snd_fx(0, &amp;beep);
+    snd_tick();
+}
+
+static void render(uint8_t *win) {
+    gfx_clear(SKY);
+    gfx_text_center(12, "HELLO ATARI", WHITE);
+    gfx_sprite(&amp;face, x, y, 0);
+    if (pad_held(0) &amp; PAD_FIRE) gfx_text_center(164, "BEEP!", RED);
+    gfx_present(win);
+    snd_present(win);
+}
+
+const AccelGame accel_game = { "Hello", init, update, render };
+</code></pre><button type="button">Copy</button></div></details><h3 id="listing-catch">examples/catch/main.c</h3><details><summary>Show the code</summary><div class="box long"><pre><code>// catch - a complete little game: title, score, lives, sound. Built step by step in
+// docs/tutorial.md.
+#include "accel.h"
+#include "accel_gfx.h"
+#include "accel_pad.h"
+#include "accel_snd.h"
+
+enum { BACK, WHITE, YELLOW, RED, BROWN, GREEN };           // BACK is sky above, grass below
+static const uint8_t colors[] = { 0x90, 0x0E, 0x1C, 0x44, 0x24, 0xC2 };
+
+static const GfxSprite apple = { 6, 6, "...5.."
+                                       ".3333."
+                                       "313333"
+                                       "333333"
+                                       "333333"
+                                       ".3333.", .tall = 3 };
+static const GfxSprite basket = { 14, 6, "44444444444444"
+                                         "42424242424244"
+                                         "44242424242424"
+                                         ".424242424244."
+                                         ".442424242424."
+                                         "..4444444444..", .tall = 3 };
+
+static const SndFx fx_miss = { .pitch = 100, .shape = SND_NOISE, .volume = 12, .slide = 3, .frames = 30 };
+
+enum { GROUND = 160, FRUITS = 3, BASKET_Y = GROUND - 14 };
+static struct { int x, y, speed; } fruit[FRUITS];          // y and speed in 1/16 of a row
+static int playing, score, best, lives, basket_x, ticks;
+static float clock_acc;
+static unsigned seed = 1;
+
+static int random_below(int n) {
+    seed = seed * 1103515245u + 12345u;
+    return (int)((seed &gt;&gt; 16) % (unsigned)n);
+}
+
+static void drop(int i) {
+    fruit[i].x = random_below((GFX_W - 12) / 2) * 2;
+    fruit[i].y = -(18 + random_below(60)) * 16;
+    fruit[i].speed = 14 + random_below(8) + score / 2;
+    if (fruit[i].speed &gt; 56) fruit[i].speed = 56;
+}
+
+static void start(void) {
+    playing = 1;
+    score = 0;
+    lives = 3;
+    basket_x = 66;
+    for (int i = 0; i &lt; FRUITS; i++) {
+        drop(i);
+        fruit[i].y -= i * 60 * 16;
+    }
+}
+
+static void init(void) {
+    gfx_mode(GFX_GR10);
+    gfx_palette(colors, sizeof colors);
+    for (int i = 1; i &lt; 6; i++) gfx_split(i * 27, BACK, (uint8_t)(0x90 + 2 * i));   // dawn
+    gfx_split(GROUND, BACK, 0xC6);                         // from here down it is grass
+    snd_stop();
+    playing = score = best = ticks = 0;
+    clock_acc = 0;
+}
+
+static void step(void) {                                   // exactly 1/60 s of game
+    ticks++;
+    snd_tick();
+    if (!playing) return;
+    int held = pad_held(0);
+    if (held &amp; PAD_LEFT) basket_x -= 2;
+    if (held &amp; PAD_RIGHT) basket_x += 2;
+    if (basket_x &lt; 0) basket_x = 0;
+    if (basket_x &gt; GFX_W - 28) basket_x = GFX_W - 28;
+
+    for (int i = 0; i &lt; FRUITS; i++) {
+        fruit[i].y += fruit[i].speed;
+        int bottom = fruit[i].y / 16 + gfx_sprite_height(&amp;apple);
+        int center = fruit[i].x + 6;
+        if (bottom &gt;= BASKET_Y + 6 &amp;&amp; bottom &lt; BASKET_Y + 14 &amp;&amp; center &gt;= basket_x &amp;&amp; center &lt; basket_x + 28) {
+            score++;
+            if (score &gt; best) best = score;
+            snd_note(0, NOTE_C5 + score % 8, 10, 10);
+            drop(i);
+        } else if (bottom &gt;= GROUND + 6) {
+            snd_fx(1, &amp;fx_miss);
+            drop(i);
+            if (--lives == 0) playing = 0;
+        }
+    }
+}
+
+static void update(const AccelInput *in, float dt) {
+    pad_update(in);
+    if (!playing &amp;&amp; (pad_pressed(0) &amp; (PAD_FIRE | PAD_START))) {
+        seed += (unsigned)ticks;                           // depends on when you press: random enough
+        start();
+    }
+    for (int n = pad_ticks(&amp;clock_acc, dt); n &gt; 0; n--) step();
+}
+
+static void render(uint8_t *win) {
+    gfx_clear(BACK);
+    for (int x = 0; x &lt; GFX_W; x += 12) gfx_rect(x, GROUND + 4 + x % 5 * 4, 4, 3, GREEN);
+
+    if (playing) {
+        for (int i = 0; i &lt; FRUITS; i++) gfx_sprite(&amp;apple, fruit[i].x, fruit[i].y / 16, 0);
+        gfx_sprite(&amp;basket, basket_x, BASKET_Y, 0);
+        gfx_number(4, 4, score, 3, WHITE);
+        for (int i = 0; i &lt; lives; i++) gfx_sprite(&amp;apple, 144 - 16 * i, 4, 0);
+    } else {
+        gfx_text_ex(26, 36, "CATCH", YELLOW, 6, 8);
+        gfx_sprite(&amp;apple, 74, 86 + (ticks / 16 % 2), 0);
+        if (ticks / 30 % 2) gfx_text_center(120, "PRESS FIRE", WHITE);
+        gfx_text(4, 4, "BEST", WHITE);
+        gfx_number(44, 4, best, 3, WHITE);
+        if (score) {
+            gfx_text(84, 4, "LAST", WHITE);
+            gfx_number(124, 4, score, 3, WHITE);
+        }
+    }
+    gfx_present(win);
+    snd_present(win);
+}
+
+const AccelGame accel_game = { "Catch", init, update, render };
+</code></pre><button type="button">Copy</button></div></details></section>
+</main>
+</div>
+<footer><p>ACCEL SDK. MIT license; the emulator folder is GPL. Main board: <a href="https://github.com/robinhedwards/A8PicoCart">github.com/robinhedwards/A8PicoCart</a></p></footer>
+<script>
+{
+const DATA = {"colors": ["#000695", "#fafafa", "#dcf627", "#ad1e34", "#7c5000", "#006400"], "sky": ["#000695", "#0029b8", "#124cdb", "#356ffe", "#5892ff", "#7bb5ff"], "grass": "#14aa25", "apple": {"w": 6, "art": "...5...3333.313333333333333333.3333."}, "basket": {"w": 14, "art": "444444444444444242424242424444242424242424.424242424244..442424242424...4444444444.."}, "palette": ["#050505", "#282828", "#4b4b4b", "#6e6e6e", "#919191", "#b4b4b4", "#d7d7d7", "#fafafa", "#0a2500", "#2d4800", "#506b00", "#738e00", "#96b100", "#b9d304", "#dcf627", "#ffff4a", "#360a00", "#592d00", "#7c5000", "#9f7300", "#c29600", "#e5b91b", "#ffdc3e", "#ffff61", "#570000", "#7a1100", "#9d3400", "#c0570c", "#e37a2f", "#ff9d52", "#ffc074", "#ffe397", "#670000", "#8a0011", "#ad1e34", "#d04157", "#f3647a", "#ff879d", "#ffa9c0", "#ffcce3", "#63003e", "#860061", "#a81084", "#cb33a7", "#ee56ca", "#ff79ed", "#ff9cff", "#ffbfff", "#4a0083", "#6d00a6", "#900fc9", "#b332ec", "#d655ff", "#f978ff", "#ff9bff", "#ffbeff", "#2400ad", "#4700d0", "#6a1bf2", "#8d3eff", "#b061ff", "#d384ff", "#f5a7ff", "#ffcaff", "#0000b3", "#190ed6", "#3c31f9", "#5f54ff", "#8277ff", "#a59aff", "#c8bdff", "#ebe0ff", "#000695", "#0029b8", "#124cdb", "#356ffe", "#5892ff", "#7bb5ff", "#9ed8ff", "#c1fbff", "#002159", "#00447c", "#00679f", "#178ac2", "#3aade5", "#5dd0ff", "#80f3ff", "#a3ffff", "#00360b", "#00592e", "#007c51", "#0b9f74", "#2ec297", "#51e5ba", "#74ffdd", "#97ffff", "#004100", "#006400", "#008702", "#14aa25", "#37cd48", "#5af06b", "#7dff8e", "#a0ffb1", "#003f00", "#006200", "#0d8500", "#30a800", "#53cb08", "#76ee2b", "#99ff4e", "#bcff71", "#003100", "#135400", "#367700", "#599a00", "#7cbd00", "#9fe008", "#c2ff2b", "#e4ff4e", "#1d1a00", "#403d00", "#636000", "#868300", "#a9a600", "#ccc909", "#efec2c", "#ffff4f"]};
+const hex = n => '$' + n.toString(16).toUpperCase().padStart(2, '0');
+
+// ---- the picture: colors and sprites come from examples/catch/main.c
+const cv = document.getElementById('sky'), g = cv.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W, H, S, ground, basket, right, apples = [], last = 0;
+const sprite = (s, x, y) => { for (let i = 0; i < s.art.length; i++) {
+  const c = DATA.colors[s.art[i]];
+  if (c) { g.fillStyle = c; g.fillRect(Math.round(x) + i % s.w * 4 * S, Math.round(y) + Math.floor(i / s.w) * 3 * S, 4 * S, 3 * S); } } };
+const drop = (a, y) => { a.x = W * (right ? .56 + Math.random() * .36 : .04 + Math.random() * .8); a.y = y; a.v = H * (.16 + Math.random() * .1); };
+const size = () => {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = cv.width = Math.round(cv.clientWidth * d); H = cv.height = Math.round(cv.clientHeight * d);
+  right = cv.clientWidth >= 1000;                    // the text is on the left there
+  S = Math.max(1, Math.round(H / (right ? 230 : 180))); ground = Math.round(H * .86);
+  basket = W * .7;
+  apples = Array.from({ length: right ? 5 : 3 }, () => ({}));
+  apples.forEach((a, i) => drop(a, H * (.5 - i * .17)));
+  [.74, .86, .62].forEach((x, i) => { apples[i].x = W * (right ? x : x - [.5, .1, .1][i]); });
+};
+const draw = () => {
+  DATA.sky.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, Math.round(ground * i / 6), W, ground / 6 + 1); });
+  g.fillStyle = DATA.grass; g.fillRect(0, ground, W, H - ground);
+  g.fillStyle = DATA.colors[5];
+  for (let x = 0, i = 0; x < W; x += 24 * S, i++) g.fillRect(x, ground + (5 + i * 7 % 4 * 5) * S, 8 * S, 3 * S);
+  apples.forEach(a => sprite(DATA.apple, a.x, a.y));
+  sprite(DATA.basket, basket, ground - 14 * S);
+};
+const tick = t => {
+  const dt = Math.min(.05, (t - last) / 1000); last = t;
+  if (scrollY < cv.clientHeight) {
+    const low = apples.reduce((a, b) => (b.y > a.y ? b : a));
+    const gap = low.x + 12 * S - (basket + 28 * S), step = W * .5 * dt;
+    basket += Math.max(-step, Math.min(step, gap));
+    apples.forEach(a => { a.y += a.v * dt; if (a.y > ground - 22 * S) drop(a, -H * (.1 + Math.random() * .5)); });
+    draw();
+  }
+  requestAnimationFrame(tick);
+};
+const fit = new ResizeObserver(() => { size(); draw(); });
+fit.observe(cv);
+if (!still) requestAnimationFrame(tick);
+
+// ---- color picker
+const sw = document.getElementById('swatches');
+sw.innerHTML = Array.from({ length: 16 }, (_, h) => `<b>$${h.toString(16).toUpperCase()}</b>` + Array.from({ length: 8 }, (_, l) => {
+  const n = h * 16 + l * 2;
+  return `<button type="button" data-c="${n}" aria-label="Color ${hex(n)}" style="background:${DATA.palette[n / 2]};color:${l > 3 ? '#000' : '#fff'}">${hex(n).slice(1)}</button>`; }).join('')).join('');
+const copy = async s => { try { await navigator.clipboard.writeText(s); return true; } catch { return false; } };
+sw.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const s = '0x' + hex(+b.dataset.c).slice(1);
+  document.getElementById('picked').textContent = s + (await copy(s) ? ' copied' : '');
+});
+
+// ---- copy buttons and the current section
+document.querySelectorAll('.box button').forEach(b => b.addEventListener('click', async () => {
+  b.textContent = await copy(b.parentNode.querySelector('code').textContent) ? 'Copied' : 'Select it by hand';
+  setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+}));
+const tops = [...document.querySelectorAll('nav a:not(.sub)')];
+const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting)
+  tops.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id)); }), { rootMargin: '-20% 0px -75% 0px' });
+document.querySelectorAll('main>section').forEach(s => seen.observe(s));
+}
+</script>
+</body>
+</html>

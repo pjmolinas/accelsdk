@@ -1,6 +1,8 @@
 // pinout.h - Atari bus pins for each board (chosen at build time with PICO_BOARD)
 //
-//   a8picocart, pico2   A8PicoCart cartridge (or a Pico 2 wired the same way)
+//   a8picocart          A8PicoCart, https://github.com/robinhedwards/A8PicoCart
+//   pico2               the same cartridge with an RP2350 clone that has the same pins. Not an
+//                       official Pico 2, which does not expose GP23-25
 //   accel_pcb           ACCEL board: Pico 2 behind 74LVC bus buffers
 //
 // WARNING: never flash one board's firmware onto the other. The A8PicoCart build drives
