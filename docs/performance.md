@@ -13,6 +13,7 @@ Measured with `tools/accel bench` at 250 MHz:
 | `hello` | 1.0 ms | 1.0 ms |
 | `catch` | 1.1 ms | 1.1 ms |
 | `sky_clash` | 3.0 ms | 3.3 ms |
+| `video` | 2.6 ms | 11.8 ms |
 
 These are simulated figures, not measured on hardware. Most of the first two is
 `gfx_clear` and `gfx_present`, which cost the same in any game.

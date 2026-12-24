@@ -7,10 +7,10 @@ tests/run.sh               # a C compiler and Python are enough
 tests/run.sh --emulator    # also compares the examples on the emulated Atari
 ```
 
-They cover the library, the examples, every listing in the tutorial and `accel new`. Two examples
-are compared with a fingerprint of everything they write (`tests/golden.txt`). If you meant to
-change the picture or the sound, look at the result with `tools/accel shot` and then run
-`tests/run.sh --update`.
+They cover the library, the examples, every listing in the tutorial, the movie converter and
+`accel new`. Three examples are compared with a fingerprint of everything they write (`tests/golden.txt`).
+If you meant to change the picture or the sound, look at the result with `tools/accel shot` and then
+run `tests/run.sh --update`.
 
 ## Manual
 

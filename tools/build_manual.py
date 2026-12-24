@@ -79,7 +79,8 @@ def section_html(ident, title, source):
     out = re.sub(r'<colgroup>.*?</colgroup>', '', out, flags=re.S)
     out = re.sub(r'<table.*?</table>', label_cells, out, flags=re.S)
     if ident == 'overview':
-        shots = [('hello', 'The template for new games'), ('catch', 'The game of the tutorial'), ('sky_clash', 'Polygon fighters for one or two players')]
+        shots = [('hello', 'The template for new games'), ('catch', 'The game of the tutorial'), ('sky_clash', 'Polygon fighters for one or two players'),
+                 ('video', 'A movie player: 4 grays, 30 pictures per second')]
         out = '<div class="shots">' + ''.join(
             f'<figure><img alt="Screenshot of {n}" width="640" height="448" src="data:image/png;base64,'
             f'{base64.b64encode((SDK / f"docs/img/{n}.png").read_bytes()).decode()}"><figcaption><strong>{n}</strong>. {t}</figcaption></figure>'

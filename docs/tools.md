@@ -12,6 +12,7 @@ folder inside the game.
 | `bench <game>` | Measures frame times on a simulated RP2040 |
 | `build <game>` | Builds `<game>-a8picocart.uf2` and shows the RAM used |
 | `flash <game>` | Builds and loads it with picotool |
+| `video <movie> <folder>` | Turns a movie into a game folder that plays it |
 | `setup emulator`, `setup bench` | Downloads and prepares the optional tools |
 | `doctor` | Shows which requirements are installed |
 
@@ -71,6 +72,33 @@ It runs the actual RP2040 code in [rp2040js](https://github.com/wokwi/rp2040js) 
 result to the cartridge's 250 MHz. Give it a script that reaches the busiest part of the game,
 and use `-n` for more frames. It is an estimate: the simulator does not model the flash cache, so
 code and data kept in flash will be slower on the real chip.
+
+## video
+
+Converts any movie that `ffmpeg` can read into a game that plays it from the cartridge, with 4
+grays, 144x184 pixels and 30 pictures per second:
+
+```sh
+tools/accel video movie.mp4 ../my_movie
+tools/accel play ../my_movie
+```
+
+- Movies with large black and white shapes work best. Color is lost, and photographic video turns
+  into noisy grays.
+- The audio becomes notes for POKEY: a bass, a melody and drums or a second voice. It is a guess,
+  not a recording: voices are followed as if they were an instrument.
+- `--midi song.mid` takes the notes from a MIDI file, which sounds much better. The start and the
+  speed are found by comparing it with the sound of the movie, so they do not have to match.
+- `--start 30 --seconds 60` converts only a part.
+- The picture is compressed to about 300 bytes, so a movie of three and a half minutes takes some
+  2 MB of the 16 MB of flash. It stays there, out of RAM. **Firmware larger than 1 MB overwrites the drive
+  where the A8PicoCart multicart keeps its files.**
+- The folder gets a copy of the player, `main.c` and `video.h`, that you can change. Converting
+  again only replaces `clip.c`.
+- Movies belong to their authors. Ask for permission before you share a cartridge file with one.
+
+[`examples/video`](../examples/video/main.c) plays an original clip, drawn by
+[`tools/video/shadows.c`](../tools/video/shadows.c).
 
 ## Environment variables
 

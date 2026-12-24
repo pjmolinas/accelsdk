@@ -36,11 +36,18 @@ manual() {                      # docs/manual.html is up to date
     if ! command -v pandoc > /dev/null; then echo "no pandoc: skipped"; return 0; fi
     tools/build_manual.py $T/manual.html && cmp $T/manual.html docs/manual.html || { echo "run tools/build_manual.py"; return 1; }
 }
+movie() {                       # convert a movie and compare every picture
+    $CC $FLAGS -o $T/encode tools/video/encode.c -lm && $CC $FLAGS -o $T/make_movie tests/test_video.c examples/video/clip.c lib/*.c -lm &&
+    $T/make_movie make $T/movie.gray $T/movie.pcm && $T/encode $T/movie.gray $T/movie.pcm $T/clip.c &&
+    $CC $FLAGS -o $T/play_movie tests/test_video.c $T/clip.c lib/*.c -lm && $T/play_movie play
+}
 new_game() { tools/accel new "$T/my game" && tools/accel shot "$T/my game" -f 30; }
 
 job unit unit
 job hello hash hello
 job catch hash catch
+job video hash video
+job movie movie
 job sky_clash tools/accel shot examples/sky_clash -i "$SKY" -f 700
 job tutorial tutorial
 job new new_game
@@ -50,6 +57,7 @@ if [ "${1:-}" = --emulator ]; then
     job emu_hello tools/accel check examples/hello -s 10 -i "$MOVES"
     job emu_catch tools/accel check examples/catch -s 10 -i "$MOVES"
     job emu_sky tools/accel check examples/sky_clash -s 10 -i "$SKY"
+    job emu_video tools/accel check examples/video -s 21
     wait
 fi
 

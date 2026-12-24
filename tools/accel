@@ -184,6 +184,46 @@ def cmd_bench(a):
           f'  budget   16.7 ms for 60 fps: {"OK" if worst < 16.0 else "TOO SLOW or too close"}')
 
 
+def cmd_video(a):
+    if not shutil.which('ffmpeg'):
+        fail('ffmpeg not found')
+    movie, dst = Path(a.movie).resolve(), Path(a.folder).resolve()
+    if not movie.is_file():
+        fail(f'{movie} not found')
+    player = SDK / 'examples/video'
+    if dst != player:
+        if (dst / 'main.c').exists() and not (dst / 'video.h').exists():
+            fail(f'{dst} already has another game')
+        dst.mkdir(parents=True, exist_ok=True)
+        for f in ('main.c', 'video.h'):
+            if not (dst / f).exists():                     # keep the changes made to the player
+                shutil.copyfile(player / f, dst / f)
+        if not (dst / '.gitignore').exists():
+            (dst / '.gitignore').write_text('build/\n')
+    b = dst / 'build'
+    b.mkdir(exist_ok=True)
+    pictures, sound, notes, exe = b / 'pictures.raw', b / 'sound.raw', b / 'notes.txt', b / 'encode'
+    run([os.environ.get('CC', 'cc'), '-std=gnu11', '-O2', '-Wall', '-o', exe, SDK / 'tools/video/encode.c', '-lm'])
+    cut = [*(['-ss', a.start] if a.start else []), *(['-t', a.seconds] if a.seconds else [])]
+    ff = ['ffmpeg', '-v', 'error', '-nostdin', '-y', *cut, '-i', movie]
+    # square pixels, black bars up to 4:3, and then the size of the picture on the Atari
+    shape = ("scale='trunc(iw*sar/2)*2':ih,setsar=1,pad='max(iw,ceil(ih*4/3))':'max(ih,ceil(iw*3/4))':(ow-iw)/2:(oh-ih)/2:black,"
+             'fps=30000/1001,scale=144:184:flags=area,format=gray')
+    try:
+        run([*ff, '-map', '0:v:0', '-vf', shape, '-f', 'rawvideo', pictures])
+        if subprocess.run([str(c) for c in (*ff, '-map', '0:a:0', '-ac', 2, '-ar', 22050, '-f', 's16le', sound)],
+                          capture_output=True).returncode:
+            print('No sound in the movie')
+            sound.write_bytes(b'')
+        if a.midi:
+            run([sys.executable, SDK / 'tools/video/midi.py', a.midi, notes])
+        run([exe, pictures, sound, dst / 'clip.c', *([notes] if a.midi else [])])
+    finally:
+        for f in (pictures, sound, notes, exe):
+            f.unlink(missing_ok=True)
+    print(f'Next: tools/accel play {a.folder}')
+
+
 def cmd_setup(a):
     CACHE.mkdir(exist_ok=True)
     if a.what == 'bench':
@@ -270,6 +310,12 @@ def main():
         game(add(name, func, text), script=False)
     s = game(add('bench', cmd_bench, 'measure frame times on a simulated RP2040'))
     s.add_argument('-n', '--frames', type=int, default=120)
+    s = add('video', cmd_video, 'turn a movie into a game folder that plays it (needs ffmpeg)')
+    s.add_argument('movie', help='any file that ffmpeg can read')
+    s.add_argument('folder', help='folder to create; if it exists only the movie is replaced')
+    s.add_argument('--midi', help='MIDI file with the music, instead of guessing the notes from the sound')
+    s.add_argument('--start', type=float, help='second of the movie to start at')
+    s.add_argument('--seconds', type=float, help='length to convert')
     s = add('setup', cmd_setup, 'download and build an optional tool')
     s.add_argument('what', choices=('emulator', 'bench'))
     add('doctor', cmd_doctor, 'show which requirements are installed')

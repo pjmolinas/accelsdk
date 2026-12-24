@@ -10,9 +10,9 @@ Edwards that you can build at home. This SDK is a separate project with its own 
 To see how far the hardware can go, look at [REDLINE](#made-with-accel-redline), a polygon racing
 game built on the same protocol.
 
-| ![Hello](docs/img/hello.png) | ![Catch](docs/img/catch.png) | ![Sky Clash](docs/img/sky_clash.png) |
-|---|---|---|
-| [`hello`](examples/hello/main.c): the template | [`catch`](examples/catch/main.c): the tutorial game | [`sky_clash`](examples/sky_clash/main.c): polygon fighters |
+| ![Hello](docs/img/hello.png) | ![Catch](docs/img/catch.png) | ![Sky Clash](docs/img/sky_clash.png) | ![Video](docs/img/video.png) |
+|---|---|---|---|
+| [`hello`](examples/hello/main.c): the template | [`catch`](examples/catch/main.c): the tutorial game | [`sky_clash`](examples/sky_clash/main.c): polygon fighters | [`video`](examples/video/main.c): a movie player |
 
 ```c
 static void render(uint8_t *win) {
@@ -43,7 +43,8 @@ building the cartridge firmware.
   never touch it.
 - **Library** (`lib/`): two video modes (9 colors in GR.10, or 160 pixels across in 4 colors),
   color splits, sprites, polygons, text, sound and input.
-- **Tools** (`tools/accel`): create, preview, play, check, measure, build and flash.
+- **Tools** (`tools/accel`): create, preview, play, check, measure, build and flash. It also
+  [turns movies](docs/tools.md#video) into cartridges.
 - **Examples** and **documentation**.
 
 ## Documentation

@@ -21,7 +21,8 @@ has been tested on real hardware.
 
 Flashing replaces the firmware in the cartridge, including the original A8PicoCart multicart. To go
 back you flash the original `.uf2`, so **keep a copy of it, and back up the files on the
-cartridge's drive, before you start**.
+cartridge's drive, before you start**. Firmware larger than 1 MB, such as a long
+[movie](tools.md#video), overwrites that drive.
 
 1. Turn off the Atari and take the cartridge out.
 2. Hold BOOTSEL while you connect the USB cable. A drive called `RPI-RP2` appears. Once
