@@ -1,7 +1,7 @@
 // preview.h - minimal ANTIC/GTIA model that turns a cartridge window into an image
 //
 // Covers what the ACCEL protocol is normally used for: blank lines, modes D, E and F (with
-// GTIA modes 9 and 10), LMS, JVB, table DLIs, DLI code written by the Pico (PG_DLIVEC) and
+// GTIA modes 9, 10 and 11), LMS, JVB, table DLIs, DLI code written by the Pico (PG_DLIVEC) and
 // players/missiles without DMA. It is an ideal view: it does not model at which cycle of the
 // line each register write lands. The emulator does (tools/accel check compares both).
 #pragma once
@@ -40,6 +40,13 @@ static const char *preview_dli_code(const uint8_t *win, uint16_t pc, int first) 
         case 0xA9: a = m[1]; pc += 2; break;                    // LDA #
         case 0xA2: x = m[1]; pc += 2; break;                    // LDX #
         case 0xA0: y = m[1]; pc += 2; break;                    // LDY #
+        case 0xBD: case 0xBC: {                                 // LDA, LDY absolute,X
+            uint16_t at = (uint16_t)(abs + x);
+            if (at < 0xA000 || at >= 0xC000) return "DLI code reads outside the window";
+            if (m[0] == 0xBD) a = win[at - 0xA000]; else y = win[at - 0xA000];
+            pc += 3;
+            break;
+        }
         case 0xCA: x--; pc++; break;                            // DEX
         case 0xD0: pc += 2; if (x) pc = (uint16_t)(pc + (int8_t)m[1]); break;   // BNE (after DEX only)
         case 0x4C: pc = abs; break;                             // JMP
@@ -48,6 +55,7 @@ static const char *preview_dli_code(const uint8_t *win, uint16_t pc, int first) 
             uint8_t v = m[0] == 0x8D ? a : m[0] == 0x8E ? x : y;
             pc += 3;
             if (abs == 0xD40A) { k++; break; }                  // WSYNC
+            if (abs >= 0xD200 && abs <= 0xD208) break;          // POKEY: nothing to see
             int r = abs >= 0xD012 && abs <= 0xD01A ? abs - 0xD012 :
                     abs >= 0xD000 && abs <= 0xD003 ? R_HPOSP + (abs - 0xD000) :
                     abs >= 0xD008 && abs <= 0xD00B ? R_SIZEP + (abs - 0xD008) :
@@ -88,7 +96,7 @@ static const char *preview_frame(const uint8_t *win, uint8_t out[PREVIEW_LINES][
     pv_writes = 0;
     if (!(pg[PG_DMACTL] & 0x20)) return "PG_DMACTL has display list DMA off (use $22)";
 #define PV_APPLY() for (; next < pv_writes && pv_write[next].line <= line; next++) reg[pv_write[next].reg] = pv_write[next].val
-#define PV_BORDER  reg[reg[R_PRIOR] >> 6 == 2 ? C_PM0 : C_BK]
+#define PV_BORDER  (reg[R_PRIOR] >> 6 == 2 ? reg[C_PM0] : reg[R_PRIOR] >> 6 == 3 ? reg[C_BK] & 0xF0 : reg[C_BK])
     while (line < PREVIEW_LINES) {
         if (pc < 0 || pc >= WIN_BIOS) return "the display list leaves the window";
         uint8_t ins = win[pc++];
@@ -113,7 +121,7 @@ static const char *preview_frame(const uint8_t *win, uint8_t out[PREVIEW_LINES][
             int gtia = reg[R_PRIOR] >> 6;
             uint8_t front[PREVIEW_W] = { 0 };                   // playfield in front of players
             memset(out[line], PV_BORDER, PREVIEW_W);
-            if (mode == 0x0F && gtia != 1 && gtia != 2) return "ANTIC mode F needs GTIA mode 9 or 10 in PG_PRIOR";
+            if (mode == 0x0F && gtia == 0) return "ANTIC mode F needs a GTIA mode (9, 10 or 11) in PG_PRIOR";
             if (mode) {
                 int gx = left + (gtia == 2);                    // GR.10 sits one color clock to the right
                 for (int x = gx < 0 ? 0 : gx; x < left + width && x < PREVIEW_W; x++) {
@@ -124,6 +132,7 @@ static const char *preview_frame(const uint8_t *win, uint8_t out[PREVIEW_LINES][
                     } else {
                         int c = p / 2 & 1 ? b & 15 : b >> 4;
                         if (gtia == 1) { out[line][x] = (uint8_t)((reg[C_BK] & 0xF0) | c); continue; }
+                        if (gtia == 3) { out[line][x] = (uint8_t)(c ? c << 4 | (reg[C_BK] & 15) : reg[C_BK] & 0xF0); continue; }
                         r = c <= 8 ? c : C_PF0 + (c & 3);
                     }
                     out[line][x] = reg[r];
