@@ -49,6 +49,7 @@ job catch hash catch
 job video hash video
 job movie movie
 job sky_clash tools/accel shot examples/sky_clash -i "$SKY" -f 700
+job accelerando tools/accel shot examples/accelerando -f 11000     # all the parts, to the end of the credits
 job tutorial tutorial
 job new new_game
 job manual manual
@@ -58,6 +59,7 @@ if [ "${1:-}" = --emulator ]; then
     job emu_catch tools/accel check examples/catch -s 10 -i "$MOVES"
     job emu_sky tools/accel check examples/sky_clash -s 10 -i "$SKY"
     job emu_video tools/accel check examples/video -s 21
+    job emu_accelerando tools/accel check examples/accelerando -s 190
     wait
 fi
 
@@ -68,7 +70,7 @@ else echo FAILED > $T/golden.status; cat $T/*.hash | diff tests/golden.txt - > $
 bad=0
 for s in "$T"/*.status; do
     n=$(basename "$s" .status)
-    printf '%-10s %s\n' "$n" "$(cat "$s")"
+    printf '%-16s %s\n' "$n" "$(cat "$s")"
     if [ "$(cat "$s")" != ok ]; then bad=1; cat "$T/$n.log"; fi
 done
 exit $bad
