@@ -10,9 +10,18 @@ Edwards that you can build at home. This SDK is a separate project with its own 
 To see how far the hardware can go, look at [REDLINE](#made-with-accel-redline), a polygon racing
 game built on the same protocol.
 
-| ![Hello](docs/img/hello.png) | ![Catch](docs/img/catch.png) | ![Sky Clash](docs/img/sky_clash.png) | ![Video](docs/img/video.png) |
-|---|---|---|---|
-| [`hello`](examples/hello/main.c): the template | [`catch`](examples/catch/main.c): the tutorial game | [`sky_clash`](examples/sky_clash/main.c): polygon fighters | [`video`](examples/video/main.c): a movie player |
+| ![Hello](docs/img/hello.png) | ![Catch](docs/img/catch.png) | ![Video](docs/img/video.png) |
+|---|---|---|
+| [`hello`](examples/hello/main.c): the template | [`catch`](examples/catch/main.c): the tutorial game | [`video`](examples/video/main.c): a movie player |
+
+These three games are also built with the SDK. Their source is not in this repository:
+
+| ![Rough Tide](docs/img/rough_tide.png) | ![Pridegrave](docs/img/pridegrave.png) | ![Accel Doom](docs/img/accel_doom.png) |
+|---|---|---|
+| **Rough Tide**: a 3D fighting game with eight fighters and one button | **Pridegrave**: a third-person hack and slash in a gothic city | **Accel Doom**: the first episode of Doom, all nine levels |
+
+Accel Doom uses maps, graphics, sounds and music from the shareware version of Doom. They belong
+to their authors, and the MIT license of this SDK does not cover them, including the screenshot above.
 
 ```c
 static void render(uint8_t *win) {
