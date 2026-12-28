@@ -10,9 +10,9 @@ Edwards that you can build at home. This SDK is a separate project with its own 
 To see how far the hardware can go, look at [REDLINE](#made-with-accel-redline), a polygon racing
 game built on the same protocol.
 
-| ![Hello](docs/img/hello.png) | ![Catch](docs/img/catch.png) | ![Video](docs/img/video.png) |
-|---|---|---|
-| [`hello`](examples/hello/main.c): the template | [`catch`](examples/catch/main.c): the tutorial game | [`video`](examples/video/main.c): a movie player |
+| ![Hello](docs/img/hello.png) | ![Catch](docs/img/catch.png) | ![Video](docs/img/video.png) | ![Accelerando](docs/img/accelerando.png) |
+|---|---|---|---|
+| [`hello`](examples/hello/main.c): the template | [`catch`](examples/catch/main.c): the tutorial game | [`video`](examples/video/main.c): a movie player | [`accelerando`](examples/accelerando/main.c): a demo with ten effects and music |
 
 These three games are also built with the SDK. Their source is not in this repository:
 
