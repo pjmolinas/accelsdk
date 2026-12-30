@@ -91,9 +91,7 @@ do as REDLINE does and [write the window yourself](docs/protocol.md#example-with
 This is an early version: the API can still change. Only NTSC machines and the
 [A8PicoCart](https://github.com/robinhedwards/A8PicoCart) are supported.
 
-The games made with the SDK that are shown above run on a real 800XL. The examples in this
-repository and the newest parts of the library, such as saved games, have only been tested in
-emulation so far.
+The games made with the SDK that are shown above run on a real 800XL.
 
 ## Disclaimer
 
