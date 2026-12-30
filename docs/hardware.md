@@ -3,7 +3,7 @@
 ## The A8PicoCart
 
 The SDK builds for the [A8PicoCart](https://github.com/robinhedwards/A8PicoCart), a cartridge
-designed by Robin Edwards around a "purple" Raspberry Pi Pico clone (RP2040). Its repository has
+designed around a "purple" Raspberry Pi Pico clone (RP2040). Its repository has
 what you need to build one: board and case files, assembly notes, which Pico clone to buy, its
 manual and the original multicart firmware, which you will need to go back.
 

@@ -4,8 +4,8 @@ Make games for the Atari XL/XE with a Raspberry Pi Pico in the cartridge slot as
 accelerator. You write C. The Pico draws every frame, and ANTIC shows it straight from the
 cartridge at up to 60 frames per second. No 6502 assembly required.
 
-It runs on the [A8PicoCart](https://github.com/robinhedwards/A8PicoCart), the multicart by Robin
-Edwards that you can build at home. This SDK is a separate project with its own firmware.
+It runs on the [A8PicoCart](https://github.com/robinhedwards/A8PicoCart), a multicart that
+you can build at home. This SDK is a separate project with its own firmware.
 
 To see how far the hardware can go, look at [REDLINE](#made-with-accel-redline), a polygon racing
 game built on the same protocol.
