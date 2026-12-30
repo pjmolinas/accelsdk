@@ -1,8 +1,8 @@
 // preview.h - minimal ANTIC/GTIA model that turns a cartridge window into an image
 //
-// Covers what the ACCEL protocol is normally used for: blank lines, modes D, E and F (with
-// GTIA modes 9, 10 and 11), LMS, JVB, table DLIs, DLI code written by the Pico (PG_DLIVEC) and
-// players/missiles without DMA. It is an ideal view: it does not model at which cycle of the
+// Covers what the ACCEL protocol is normally used for: blank lines, modes 2 (text), D, E and F
+// (with GTIA modes 9, 10 and 11), LMS, JVB, table DLIs, DLI code written by the Pico (PG_DLIVEC)
+// and players/missiles without DMA. It is an ideal view: it does not model at which cycle of the
 // line each register write lands. The emulator does (tools/accel check compares both).
 #pragma once
 #include <stdint.h>
@@ -12,6 +12,15 @@
 
 #define PREVIEW_W 160          // color clocks 48-207 (normal playfield)
 #define PREVIEW_LINES 232      // scan lines 8-239
+
+// Mode 2 pixels are half a color clock wide. out[] gets the background of those lines, and
+// preview_pixel() adds the letters. The Atari's own character set is not in the window: point
+// preview_font to its first 1024 bytes ($E000). Without it, text in that set is blank.
+static const uint8_t *preview_font;
+static struct { uint8_t bits[40], color, on; } pv_text[PREVIEW_LINES];
+static inline uint8_t preview_pixel(uint8_t out[PREVIEW_LINES][PREVIEW_W], int line, int x) {   // x: 0-319
+    return pv_text[line].on && pv_text[line].bits[x >> 3] >> (7 - (x & 7)) & 1 ? pv_text[line].color : out[line][x >> 1];
+}
 
 enum {                         // register file: the first nine follow PG_COLOR order
     R_HPOSP = 9, R_SIZEP = 13, R_GRAFP = 17, R_HPOSM = 21, R_SIZEM = 25, R_GRAFM, R_PRIOR, R_COUNT
@@ -47,6 +56,9 @@ static const char *preview_dli_code(const uint8_t *win, uint16_t pc, int first) 
             pc += 3;
             break;
         }
+        case 0xAD:                                              // LDA absolute
+            if (abs < 0xA000 || abs >= 0xC000) return "DLI code reads outside the window";
+            a = win[abs - 0xA000]; pc += 3; break;
         case 0xCA: x--; pc++; break;                            // DEX
         case 0xD0: pc += 2; if (x) pc = (uint16_t)(pc + (int8_t)m[1]); break;   // BNE (after DEX only)
         case 0x4C: pc = abs; break;                             // JMP
@@ -91,9 +103,11 @@ static const char *preview_frame(const uint8_t *win, uint8_t out[PREVIEW_LINES][
     reg[R_PRIOR] = pg[PG_PRIOR];
     int width = (pg[PG_DMACTL] & 3) == 1 ? 128 : (pg[PG_DMACTL] & 3) == 3 ? 192 : 160;
     int left = (160 - width) / 2, fetch = width / 4;
+    uint8_t chbase = pg[PG_CHBASE];
     int pc = WIN_DL, line = 0, dli = 0, next = 0;
     uint16_t scan = 0, vector = (uint16_t)(pg[PG_DLIVEC] | pg[PG_DLIVEC + 1] << 8);
     pv_writes = 0;
+    memset(pv_text, 0, sizeof pv_text);
     if (!(pg[PG_DMACTL] & 0x20)) return "PG_DMACTL has display list DMA off (use $22)";
 #define PV_APPLY() for (; next < pv_writes && pv_write[next].line <= line; next++) reg[pv_write[next].reg] = pv_write[next].val
 #define PV_BORDER  (reg[R_PRIOR] >> 6 == 2 ? reg[C_PM0] : reg[R_PRIOR] >> 6 == 3 ? reg[C_BK] & 0xF0 : reg[C_BK])
@@ -109,9 +123,11 @@ static const char *preview_frame(const uint8_t *win, uint8_t out[PREVIEW_LINES][
             continue;
         }
         if (mode == 0) n = (ins >> 4 & 7) + 1;
-        else if (mode < 0x0D) return "the preview only draws ANTIC modes D, E and F (use the emulator for text modes)";
+        else if (mode < 0x0D && mode != 2) return "the preview only draws ANTIC modes 2, D, E and F (use the emulator for the others)";
         else {
             if (mode == 0x0D) n = 2;
+            if (mode == 2) n = 8;
+            if (mode == 2 && width != 160) return "the preview only draws text in normal width (PG_DMACTL $22)";
             if (ins & 0x40) { scan = (uint16_t)(win[pc] | win[pc + 1] << 8); pc += 2; }
             if (scan < 0xA000 || scan + fetch > 0xC000) return "screen memory outside the window";
             if ((scan & 0x0FFF) + fetch > 0x1000) return "a line crosses a 4 KB boundary (add an LMS there)";
@@ -122,7 +138,18 @@ static const char *preview_frame(const uint8_t *win, uint8_t out[PREVIEW_LINES][
             uint8_t front[PREVIEW_W] = { 0 };                   // playfield in front of players
             memset(out[line], PV_BORDER, PREVIEW_W);
             if (mode == 0x0F && gtia == 0) return "ANTIC mode F needs a GTIA mode (9, 10 or 11) in PG_PRIOR";
-            if (mode) {
+            if (mode == 2) {
+                if (gtia) return "text needs PRIOR without a GTIA mode";
+                const uint8_t *font = chbase == 0xE0 ? preview_font :
+                                      chbase >= 0xA0 && chbase < 0xC0 ? win + ((chbase & 0xFC) - 0xA0) * 256 : NULL;
+                memset(out[line], reg[C_PF2], PREVIEW_W);
+                pv_text[line].on = 1;
+                pv_text[line].color = (uint8_t)((reg[C_PF2] & 0xF0) | (reg[C_PF1] & 0x0F));
+                for (int i = 0; i < 40; i++) {
+                    uint8_t c = win[scan - 0xA000 + i], bits = font ? font[(c & 127) * 8 + k] : 0;
+                    pv_text[line].bits[i] = c & 128 ? (uint8_t)~bits : bits;
+                }
+            } else if (mode) {
                 int gx = left + (gtia == 2);                    // GR.10 sits one color clock to the right
                 for (int x = gx < 0 ? 0 : gx; x < left + width && x < PREVIEW_W; x++) {
                     int p = x - gx, b = win[scan - 0xA000 + p / 4], r;
@@ -143,6 +170,14 @@ static const char *preview_frame(const uint8_t *win, uint8_t out[PREVIEW_LINES][
                 preview_object(out[line], front, reg[R_HPOSM + m], reg[R_GRAFM] >> (2 * m) & 3, 2, reg[R_SIZEM] >> (2 * m), reg[m]);
             for (int p = 3; p >= 0; p--)
                 preview_object(out[line], front, reg[R_HPOSP + p], reg[R_GRAFP + p], 8, reg[R_SIZEP + p], reg[p]);
+            if (reg[R_PRIOR] & 0x20)                            // players 0+1 and 2+3 mix their colors
+                for (int p = 2; p >= 0; p -= 2) {
+                    uint8_t hit[2][PREVIEW_W] = { { 0 } };
+                    for (int q = 0; q < 2; q++)
+                        preview_object(hit[q], front, reg[R_HPOSP + p + q], reg[R_GRAFP + p + q], 8, reg[R_SIZEP + p + q], 1);
+                    for (int x = 0; x < PREVIEW_W; x++)
+                        if (hit[0][x] && hit[1][x]) out[line][x] = reg[p] | reg[p + 1];
+                }
         }
         if (mode) scan = (uint16_t)(scan + fetch);
         if (!(ins & 0x80)) continue;
@@ -156,6 +191,7 @@ static const char *preview_frame(const uint8_t *win, uint8_t out[PREVIEW_LINES][
                 reg[C_PF0 + r] = pg[DLI_TAB_PF(r) + dli];
                 reg[C_PM0 + r] = pg[DLI_TAB_PM(r) + dli];
             }
+            chbase = pg[DLI_TAB_CHBASE + dli];
             dli++;
         }
     }

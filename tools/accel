@@ -182,6 +182,65 @@ def cmd_bench(a):
           f'  average {up + re_:5.1f} ms  (update {up:.1f}, render {re_:.1f})\n'
           f'  worst   {worst:5.1f} ms  (frame {m[5]})\n'
           f'  budget   16.7 ms for 60 fps: {"OK" if worst < 16.0 else "TOO SLOW or too close"}')
+    marks = re.findall(r'^MARK us=(\d+) (.*)$', out, re.M)
+    if marks:
+        print('  average of each ACCEL_MARK:')
+        for us, name in marks:
+            print(f'    {int(us) * k:5.2f} ms  {name}')
+
+
+def cmd_sound(a):
+    """4 bits at one value every two scan lines: 262 / 2 * 59.9227 Hz."""
+    import array, wave
+    rate, out = 7849.87, ['// Made by "tools/accel sound". Play them with snd_sample().', '#pragma once', '#include "accel_snd.h"', '']
+    for path in map(Path, a.wav):
+        try:
+            with wave.open(str(path)) as w:
+                ch, size, hz, n = w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getnframes()
+                raw = w.readframes(n)
+        except (OSError, EOFError, wave.Error) as e:
+            fail(f'{path}: {e}. Only uncompressed .wav files work')
+        if size == 1:
+            pcm = [b - 128 for b in raw]
+        elif size == 2:
+            pcm = array.array('h', raw[:len(raw) // 2 * 2])
+            if sys.byteorder == 'big':
+                pcm.byteswap()
+        else:                                              # the two highest bytes are enough
+            pcm = [int.from_bytes(raw[i + size - 2:i + size], 'little', signed=True) for i in range(0, len(raw) - size + 1, size)]
+        mono = [sum(pcm[i:i + ch]) / ch for i in range(0, len(pcm) - ch + 1, ch)]
+        if not mono:
+            fail(f'{path} is empty')
+        middle = sum(mono) / len(mono)
+        total = [0.0]                                      # running sum, to average what each value covers
+        for v in mono:
+            total.append(total[-1] + v - middle)
+
+        def area(t):
+            t = min(max(t, 0), len(mono))
+            i = min(int(t), len(mono) - 1)
+            return total[i] + (total[i + 1] - total[i]) * (t - i)
+        step = hz / rate
+        width = max(step, 1.0)
+        v = [(area(i * step + width) - area(i * step)) / width for i in range(max(1, int(len(mono) / step)))]
+        top = max(max(v), -min(v)) or 1
+        nibbles, error = [], 0.0
+        for x in v:                                        # the rounding error goes to the next value
+            want = 8 + x / top * 7 + error
+            q = min(15, max(1, round(want)))
+            error = want - q
+            nibbles.append(q)
+        count = len(nibbles)
+        nibbles += [8] * (count & 1)
+        data = [nibbles[i] | nibbles[i + 1] << 4 for i in range(0, len(nibbles), 2)]
+        name = re.sub(r'\W', '_', path.stem)
+        name = f's_{name}' if name[0].isdigit() else name
+        out.append(f'static const uint8_t ACCEL_FLASH_DATA({name}_data)[{len(data)}] = {{')
+        out += ['    ' + ' '.join(f'{b},' for b in data[i:i + 24]) for i in range(0, len(data), 24)]
+        out += ['};', f'static const SndSample {name} = {{ {name}_data, {count} }};', '']
+        print(f'{name}: {count / rate:.2f} s, {len(data)} bytes')
+    Path(a.output).write_text('\n'.join(out))
+    print(a.output)
 
 
 def cmd_video(a):
@@ -310,6 +369,9 @@ def main():
         game(add(name, func, text), script=False)
     s = game(add('bench', cmd_bench, 'measure frame times on a simulated RP2040'))
     s.add_argument('-n', '--frames', type=int, default=120)
+    s = add('sound', cmd_sound, 'turn .wav files into samples for snd_sample')
+    s.add_argument('wav', nargs='+', help='uncompressed .wav files; the name of each file becomes the name in C')
+    s.add_argument('-o', '--output', required=True, help='header to write, for example my_game/sounds.h')
     s = add('video', cmd_video, 'turn a movie into a game folder that plays it (needs ffmpeg)')
     s.add_argument('movie', help='any file that ffmpeg can read')
     s.add_argument('folder', help='folder to create; if it exists only the movie is replaced')

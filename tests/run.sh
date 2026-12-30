@@ -41,6 +41,20 @@ movie() {                       # convert a movie and compare every picture
     $T/make_movie make $T/movie.gray $T/movie.pcm && $T/encode $T/movie.gray $T/movie.pcm $T/clip.c &&
     $CC $FLAGS -o $T/play_movie tests/test_video.c $T/clip.c lib/*.c -lm && $T/play_movie play
 }
+sound() {                       # .wav files of every kind become a header that compiles
+    python3 - $T <<'PY' || return 1
+import math, sys, wave
+for name, ch, size, hz in (('8bit', 1, 1, 11025), ('two', 2, 2, 44100), ('deep', 1, 3, 4000)):
+    with wave.open(f'{sys.argv[1]}/{name}.wav', 'wb') as w:
+        w.setnchannels(ch); w.setsampwidth(size); w.setframerate(hz)
+        for i in range(hz // 4):
+            v = int(math.sin(i * 440 * 2 * math.pi / hz) * 0.5 * (1 << 8 * size - 1))
+            w.writeframes((bytes([v + 128]) if size == 1 else v.to_bytes(size, 'little', signed=True)) * ch)
+PY
+    tools/accel sound $T/8bit.wav $T/two.wav $T/deep.wav -o $T/sounds.h &&
+    printf '#include "sounds.h"\nint main(void) { return !(s_8bit.length == 1962 && two.length == 1962 && deep.length == 1962 && sizeof two_data == 981); }\n' > $T/sounds.c &&
+    $CC $FLAGS -I$T -o $T/sounds $T/sounds.c && $T/sounds
+}
 new_game() { tools/accel new "$T/my game" && tools/accel shot "$T/my game" -f 30; }
 
 job unit unit
@@ -50,6 +64,8 @@ job video hash video
 job movie movie
 job sky_clash tools/accel shot examples/sky_clash -i "$SKY" -f 700
 job accelerando tools/accel shot examples/accelerando -f 11000     # all the parts, to the end of the credits
+job features tools/accel shot tests/features -f 779
+job sound sound
 job tutorial tutorial
 job new new_game
 job manual manual
@@ -59,6 +75,7 @@ if [ "${1:-}" = --emulator ]; then
     job emu_catch tools/accel check examples/catch -s 10 -i "$MOVES"
     job emu_sky tools/accel check examples/sky_clash -s 10 -i "$SKY"
     job emu_video tools/accel check examples/video -s 21
+    job emu_features tools/accel check tests/features -s 13
     job emu_accelerando tools/accel check examples/accelerando -s 190
     wait
 fi

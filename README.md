@@ -14,11 +14,12 @@ game built on the same protocol.
 |---|---|---|---|
 | [`hello`](examples/hello/main.c): the template | [`catch`](examples/catch/main.c): the tutorial game | [`video`](examples/video/main.c): a movie player | [`accelerando`](examples/accelerando/main.c): a demo with ten effects and music |
 
-These three games are also built with the SDK. Their source is not in this repository:
+These three games are also built with the SDK. Their source is not in this repository. Click a
+picture to watch the game on YouTube:
 
-| ![Rough Tide](docs/img/rough_tide.png) | ![Pridegrave](docs/img/pridegrave.png) | ![Accel Doom](docs/img/accel_doom.png) |
+| [![Video of Rough Tide](docs/img/rough_tide.png)](https://youtu.be/XJDuIPFzxPw) | [![Video of Pridegrave](docs/img/pridegrave.png)](https://youtu.be/Hsa_EI3XFKc) | [![Video of Accel Doom](docs/img/accel_doom.png)](https://youtu.be/XucJN8amfVY) |
 |---|---|---|
-| **Rough Tide**: a 3D fighting game with eight fighters and one button | **Pridegrave**: a third-person hack and slash in a gothic city | **Accel Doom**: the first episode of Doom, all nine levels |
+| **Rough Tide**: a 3D fighting game with eight fighters and one button. [Watch the video](https://youtu.be/XJDuIPFzxPw) | **Pridegrave**: a third-person hack and slash in a gothic city. [Watch the video](https://youtu.be/Hsa_EI3XFKc) | **Accel Doom**: the first episode of Doom, all nine levels. [Watch the video](https://youtu.be/XucJN8amfVY) |
 
 Accel Doom uses maps, graphics, sounds and music from the shareware version of Doom. They belong
 to their authors, and the MIT license of this SDK does not cover them, including the screenshot above.
@@ -51,9 +52,10 @@ building the cartridge firmware.
 - **Core** (`core/`): the Atari BIOS, the bus loop and the protocol between both machines. Games
   never touch it.
 - **Library** (`lib/`): two video modes (9 colors in GR.10, or 160 pixels across in 4 colors),
-  color splits, sprites, polygons, text, sound and input.
+  color splits, a sharp panel for the score, sprites, polygons, text, music and sampled sound,
+  input, integer math and saved games.
 - **Tools** (`tools/accel`): create, preview, play, check, measure, build and flash. It also
-  [turns movies](docs/tools.md#video) into cartridges.
+  [turns movies](docs/tools.md#video) into cartridges and recordings into [sound effects](docs/tools.md#sound).
 - **Examples** and **documentation**.
 
 ## Documentation

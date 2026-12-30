@@ -65,6 +65,20 @@ def label_cells(m):
     return re.sub(r'<tr[^>]*>.*?</tr>', row, m[0], flags=re.S)
 
 
+GAMES = [('rough_tide', 'Rough Tide', 'A 3D fighting game with eight fighters and one button', 'https://youtu.be/XJDuIPFzxPw'),
+         ('pridegrave', 'Pridegrave', 'A third-person hack and slash in a gothic city', 'https://youtu.be/Hsa_EI3XFKc'),
+         ('accel_doom', 'Accel Doom', 'The first episode of Doom, all nine levels', 'https://youtu.be/XucJN8amfVY')]
+
+
+def figure(image, name, text, video=None):
+    data = base64.b64encode((SDK / f'docs/img/{image}.png').read_bytes()).decode()
+    img = f'<img alt="Screenshot of {name}" width="640" height="448" src="data:image/png;base64,{data}">'
+    if video:
+        img = f'<a href="{video}">{img}</a>'
+        text += f'. <a href="{video}">Watch the video</a>'
+    return f'<figure>{img}<figcaption><strong>{name}</strong>. {text}</figcaption></figure>'
+
+
 def section_html(ident, title, source):
     text = (SDK / source).read_text()
     if ident == 'overview':                                # the page already has its own title and index
@@ -81,10 +95,11 @@ def section_html(ident, title, source):
     if ident == 'overview':
         shots = [('hello', 'The template for new games'), ('catch', 'The game of the tutorial'), ('sky_clash', 'Polygon fighters for one or two players'),
                  ('video', 'A movie player: 4 grays, 30 pictures per second')]
-        out = '<div class="shots">' + ''.join(
-            f'<figure><img alt="Screenshot of {n}" width="640" height="448" src="data:image/png;base64,'
-            f'{base64.b64encode((SDK / f"docs/img/{n}.png").read_bytes()).decode()}"><figcaption><strong>{n}</strong>. {t}</figcaption></figure>'
-            for n, t in shots) + '</div>' + out
+        games = ('<h3 id="overview-games">Games made with the SDK</h3><p>Their source is not in the repository. The videos are on YouTube.</p>'
+                 '<div class="shots">' + ''.join(figure(*g) for g in GAMES) + '</div>'
+                 '<p>Accel Doom uses maps, graphics, sounds and music from the shareware version of Doom. They belong to their '
+                 'authors, and the MIT license of this SDK does not cover them, including the screenshot above.</p>')
+        out = '<div class="shots">' + ''.join(figure(n, n, t) for n, t in shots) + '</div>' + games + out
     return out
 
 

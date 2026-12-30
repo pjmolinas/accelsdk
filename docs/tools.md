@@ -12,6 +12,7 @@ folder inside the game.
 | `bench <game>` | Measures frame times on a simulated RP2040 |
 | `build <game>` | Builds `<game>-a8picocart.uf2` and shows the RAM used |
 | `flash <game>` | Builds and loads it with picotool |
+| `sound <wav...> -o <header>` | Turns `.wav` files into samples |
 | `video <movie> <folder>` | Turns a movie into a game folder that plays it |
 | `setup emulator`, `setup bench` | Downloads and prepares the optional tools |
 | `doctor` | Shows which requirements are installed |
@@ -39,7 +40,7 @@ This presses START at frame 10 for 5 frames, and right plus the trigger from fra
 - The game is compiled with address and undefined behavior checks: an array overrun stops with
   the line number instead of corrupting memory. `--fast` turns them off.
 - It also stops if a frame is not valid, for example if the game writes over the BIOS.
-- The preview only draws ANTIC modes D, E and F. For text modes use `play`.
+- The preview only draws ANTIC modes 2 (with stand-in letters), D, E and F. For the others use `play`.
 
 ## check
 
@@ -72,6 +73,22 @@ It runs the actual RP2040 code in [rp2040js](https://github.com/wokwi/rp2040js) 
 result to the cartridge's 250 MHz. Give it a script that reaches the busiest part of the game,
 and use `-n` for more frames. It is an estimate: the simulator does not model the flash cache, so
 code and data kept in flash will be slower on the real chip.
+
+To find out where the time goes, put marks in `render`. Each one adds up the time since the previous
+mark, and `bench` lists them. In the cartridge they are nothing.
+
+```c
+draw_floor();
+ACCEL_MARK("floor");
+draw_enemies();
+ACCEL_MARK("enemies");
+```
+
+## sound
+
+Turns uncompressed `.wav` files of any rate, with 8, 16 or 24 bits, into a header with one `SndSample` per file,
+named after it. Play them with [`snd_sample`](api.md#sampled-sound). The volume is raised to the
+maximum, so set the balance with the volume of `snd_sample`.
 
 ## video
 

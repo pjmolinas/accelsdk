@@ -1,9 +1,12 @@
 // test_lib.c - unit tests for the library
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "accel_gfx.h"
+#include "accel_math.h"
 #include "accel_pad.h"
+#include "accel_save.h"
 #include "accel_snd.h"
 
 static int failures;
@@ -81,6 +84,93 @@ static void test_sprites_and_text(void) {
     gfx_text(150, 180, "CLIPPED @#", 2);
 }
 
+static void test_mix(void) {
+    for (int m = 0; m < 2; m++) {
+        gfx_mode(m ? GFX_MODE_E : GFX_GR10);
+        for (int level = 0; level <= 8; level++) {
+            gfx_clear(0);
+            gfx_mix(2, level);
+            gfx_rect(3, 5, 150, 160, 1);                                   // not aligned to anything
+            int total = 150 * 160, want = total * level / 8;
+            CHECK(count(1) + count(2) == total && count(2) >= want - 170 && count(2) <= want + 170);
+            CHECK(count(0) == GFX_W * GFX_H - total);
+        }
+        gfx_mix(2, 4);
+        gfx_clear(0);
+        gfx_text(0, 0, "SOLID", 1);
+        CHECK(count(2) == 0);
+        gfx_rect(0, 100, 8, 8, 1);
+        CHECK(count(2) == 32);
+    }
+    gfx_mode(GFX_GR10);                                                    // turns it off
+    gfx_rect(0, 0, GFX_W, GFX_H, 1);
+    CHECK(count(1) == GFX_W * GFX_H);
+}
+
+static void test_panel_and_caption(void) {
+    static uint8_t win[WIN_SIZE];
+    const uint8_t *pg = win + WIN_PAGE;
+    gfx_mode(GFX_GR10);
+    gfx_split(30, 0, 0x22);
+    gfx_clear(0);
+    gfx_panel(24, (const uint8_t[]){ 0, 2, 4, 6 });
+    gfx_caption("Az", 0x90, 0x0E);
+    for (int i = 0; i < 4; i++) gfx_pixels[GFX_H - 1][i] = (uint8_t)i;
+    gfx_present(win);
+    CHECK(win[0x10 + 183 * 40] == 0x1B && pg[PG_DLIVEC + 1] == 0xBE);
+    CHECK(win[0x1CD0 + 19] == 'A' - 32 && win[0x1CD0 + 20] == 'z' && win[0x1CD0] == 0);
+    gfx_panel(0, NULL);
+    gfx_caption(NULL, 0, 0);
+    gfx_present(win);
+    CHECK(pg[PG_DLIVEC + 1] == 0 && pg[DLI_TAB_PM(0)] == 0x22);            // the split is back
+    gfx_mode(GFX_MODE_E);
+    gfx_panel(24, (const uint8_t[]){ 0, 2, 4, 6 });                        // not in mode E
+    gfx_present(win);
+    CHECK(pg[PG_DLIVEC + 1] == 0);
+}
+
+static void test_math(void) {
+    double worst = 0, worst_angle = 0;
+    for (int a = -70000; a < 70000; a += 7) {
+        worst = fmax(worst, fabs(math_sin(a) - 16384 * sin(a * M_PI / 32768)));
+        worst = fmax(worst, fabs(math_cos(a) - 16384 * cos(a * M_PI / 32768)));
+        double r = 300 + fabs(a * 30000.0);
+        int x = (int)(r * cos(a * M_PI / 32768)), y = (int)(r * sin(a * M_PI / 32768));
+        if (r > 1e5) worst_angle = fmax(worst_angle, abs(math_turn(a, math_atan2(y, x))));
+    }
+    CHECK(worst < 2.6 && worst_angle <= 4);                                // 4 units = 0.02 degrees
+    CHECK(math_atan2(0, 0) == 0 && math_atan2(0, 5) == 0 && math_atan2(5, 0) == 0x4000 && math_atan2(0, -5) == 0x8000 && math_atan2(-5, 0) == 0xC000);
+    CHECK(math_atan2(INT32_MIN, INT32_MIN) == 0xA000);
+    CHECK(math_turn(65000, 100) == 636 && math_turn(100, 65000) == -636);
+    for (uint32_t i = 0; i < 70000; i++) CHECK(math_sqrt(i * i < i ? 0 : i * i) == (i < 65536 ? i : math_sqrt(i * i < i ? 0 : i * i)));
+    CHECK(math_sqrt(99) == 9 && math_sqrt(UINT32_MAX) == 65535);
+    math_seed(5);
+    uint32_t first = math_random();
+    int seen[6] = { 0 };
+    for (int i = 0; i < 6000; i++) seen[math_range(-2, 3) + 2]++;
+    for (int i = 0; i < 6; i++) CHECK(seen[i] > 850 && seen[i] < 1150);
+    CHECK(math_range(4, 4) == 4);
+    (void)math_range(INT32_MIN, INT32_MAX);
+    math_seed(5);
+    CHECK(math_random() == first);
+}
+
+static void test_save(void) {
+    static uint8_t a[SAVE_MAX + 1], b[SAVE_MAX + 1];
+    CHECK(!save_read(0, b, 4));
+    for (int size = 1; size <= SAVE_MAX; size += size < 600 ? 1 : 97) {
+        int slot = size % SAVE_SLOTS;
+        for (int i = 0; i < size; i++) a[i] = (uint8_t)(i * 7 + size);
+        memset(b, 0, sizeof b);
+        CHECK(save_write(slot, a, size) && save_read(slot, b, size) && !memcmp(a, b, (size_t)size) && b[size] == 0);
+        CHECK(!save_read(slot, b, size == 1 ? 2 : size - 1));
+    }
+    CHECK(save_write(15, a, SAVE_MAX) && save_read(15, b, SAVE_MAX));
+    CHECK(!save_write(16, a, 4) && !save_write(-1, a, 4) && !save_write(0, a, SAVE_MAX + 1) && !save_write(0, a, 0));
+    save_erase(15);
+    CHECK(!save_read(15, b, SAVE_MAX));
+}
+
 static void test_present(void) {
     static uint8_t win[WIN_SIZE];
     memset(win, 0xEE, sizeof win);
@@ -154,14 +244,44 @@ static void test_sound(void) {
     snd_tick();
     snd_present(win);
     CHECK(a[2] == 1 && a[3] == 2);
+
+    CHECK(snd_play(2, &fx, 5) && !snd_play(2, &fx, 4) && snd_play(2, &fx, 5));
+    for (int i = 0; i < 4; i++) snd_tick();
+    CHECK(snd_play(2, &fx, 0));                                            // the other one ended
+    for (int n = NOTE_C1; n <= NOTE_B2; n++) {
+        snd_bass(0, n, 15, 10);
+        snd_present(win);
+        double f = 1789773.0 / 28 / (15 * (a[0] + 1)), want = 440 * pow(2, (n - NOTE_A4) / 12.0);
+        CHECK(fabs(12 * log2(f / want)) < 0.4 && (a[0] + 1) % 3 && (a[0] + 1) % 5);
+    }
+
+    static const uint8_t data[100] = { 0xF1, 0x2E };
+    SndSample s = { data, 200 };
+    gfx_mode(GFX_GR10);
+    snd_samples(1);
+    snd_sample(0, &s, 16);
+    gfx_present(win);
+    snd_present(win);
+    CHECK((a[7] & 0xF0) == 0x10 && snd_sample_busy(0));
+    gfx_present(win);
+    snd_present(win);
+    CHECK(!snd_sample_busy(0));
+    snd_samples(0);
+    gfx_present(win);
+    snd_present(win);
+    CHECK(a[7] == 0 && win[WIN_PAGE + PG_DLIVEC + 1] == 0);
 }
 
 int main(void) {
     test_shapes();
     test_sprites_and_text();
+    test_mix();
     test_present();
+    test_panel_and_caption();
     test_pad();
     test_sound();
+    test_math();
+    test_save();
     printf("library: %s\n", failures ? "FAILED" : "OK");
     return failures != 0;
 }

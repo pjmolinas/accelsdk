@@ -29,6 +29,8 @@ typedef struct {
 } SndFx;
 
 enum {                         // semitones; NOTE_A4 = 440 Hz. S = sharp.
+    NOTE_C1 = 24, NOTE_CS1, NOTE_D1, NOTE_DS1, NOTE_E1, NOTE_F1, NOTE_FS1, NOTE_G1, NOTE_GS1, NOTE_A1, NOTE_AS1, NOTE_B1,   // snd_bass only
+    NOTE_C2 = 36, NOTE_CS2, NOTE_D2, NOTE_DS2, NOTE_E2, NOTE_F2, NOTE_FS2, NOTE_G2, NOTE_GS2, NOTE_A2, NOTE_AS2, NOTE_B2,
     NOTE_C3 = 48, NOTE_CS3, NOTE_D3, NOTE_DS3, NOTE_E3, NOTE_F3, NOTE_FS3, NOTE_G3, NOTE_GS3, NOTE_A3, NOTE_AS3, NOTE_B3,
     NOTE_C4 = 60, NOTE_CS4, NOTE_D4, NOTE_DS4, NOTE_E4, NOTE_F4, NOTE_FS4, NOTE_G4, NOTE_GS4, NOTE_A4, NOTE_AS4, NOTE_B4,
     NOTE_C5 = 72, NOTE_CS5, NOTE_D5, NOTE_DS5, NOTE_E5, NOTE_F5, NOTE_FS5, NOTE_G5, NOTE_GS5, NOTE_A5, NOTE_AS5, NOTE_B5,
@@ -36,10 +38,23 @@ enum {                         // semitones; NOTE_A4 = 440 Hz. S = sharp.
 };
 
 void snd_fx(int channel, const SndFx *fx);                        // replaces what was playing
+// Same, but an effect with a higher priority that is still playing is not interrupted. Returns
+// 1 if it plays. snd_fx, snd_note and snd_bass always play and have priority 0.
+int  snd_play(int channel, const SndFx *fx, int priority);        // 0-255
 void snd_note(int channel, int note, int volume, int frames);     // pure tone, NOTE_C3 to NOTE_B6
+void snd_bass(int channel, int note, int volume, int frames);     // buzzing tone, NOTE_C1 to NOTE_B2
 void snd_set(int channel, uint8_t audf, uint8_t audc);            // raw registers until changed
 void snd_ctl(uint8_t audctl);                                     // raw AUDCTL
 void snd_stop(void);                                              // silences everything
 int  snd_busy(int channel);                                       // an effect or note is playing
 void snd_tick(void);                                              // advances effects and notes
 void snd_present(uint8_t *win);                                   // writes the registers to the frame
+
+// ---------------------------------------------------------------- sampled sound
+// Recorded sounds on channel 3, up to 4 at once, 4 bits at 7850 Hz. "tools/accel sound" turns
+// .wav files into SndSample. A 6502 routine in the frame plays them, one value every two lines,
+// so color splits (gfx_split) are not shown while this is on. Requires gfx_present().
+typedef struct { const uint8_t *data; int length; } SndSample;   // two values per byte, low half first
+void snd_samples(int on);                                        // takes channel 3 until turned off
+void snd_sample(int voice, const SndSample *s, int volume);      // voice 0-3, volume 0-16
+int  snd_sample_busy(int voice);

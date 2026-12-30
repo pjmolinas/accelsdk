@@ -21,7 +21,8 @@ endmacro()
 
 function(accel_target name main)
   add_executable(${name} ${main} ${ARGN}
-    ${ACCEL_SDK_ROOT}/lib/accel_gfx.c ${ACCEL_SDK_ROOT}/lib/accel_pad.c ${ACCEL_SDK_ROOT}/lib/accel_snd.c)
+    ${ACCEL_SDK_ROOT}/lib/accel_gfx.c ${ACCEL_SDK_ROOT}/lib/accel_math.c ${ACCEL_SDK_ROOT}/lib/accel_pad.c
+    ${ACCEL_SDK_ROOT}/lib/accel_save.c ${ACCEL_SDK_ROOT}/lib/accel_snd.c)
   target_include_directories(${name} PRIVATE ${ACCEL_SDK_ROOT}/core ${ACCEL_SDK_ROOT}/lib ${ACCEL_SDK_ROOT}/host)
   pico_set_binary_type(${name} copy_to_ram)              # everything runs from RAM, no flash waits
   target_link_options(${name} PRIVATE -Wl,--print-memory-usage)
@@ -39,6 +40,7 @@ endfunction()
 function(accel_add_bench name)
   accel_target(${name} ${ACCEL_SDK_ROOT}/tools/bench/bench.c ${ARGN})
   target_link_libraries(${name} pico_stdlib)
+  target_compile_definitions(${name} PRIVATE ACCEL_BENCH=1)      # ACCEL_MARK
   pico_enable_stdio_uart(${name} 1)
   pico_enable_stdio_usb(${name} 0)
   pico_add_bin_output(${name})

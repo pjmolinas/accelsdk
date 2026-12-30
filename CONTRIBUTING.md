@@ -8,7 +8,8 @@ tests/run.sh --emulator    # also compares the examples on the emulated Atari
 ```
 
 They cover the library, the examples, every listing in the tutorial, the movie converter and
-`accel new`. Three examples are compared with a fingerprint of everything they write (`tests/golden.txt`).
+`accel new`. `tests/features` is a small game that goes through every combination of panel, caption,
+sampled sound and video mode. Three examples are compared with a fingerprint of everything they write (`tests/golden.txt`).
 If you meant to change the picture or the sound, look at the result with `tools/accel shot` and then
 run `tests/run.sh --update`.
 

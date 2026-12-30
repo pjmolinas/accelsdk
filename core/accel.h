@@ -70,12 +70,26 @@
 // stay in flash instead:
 //   static const uint8_t ACCEL_FLASH_DATA(level_map)[4096] = { ... };
 //   ACCEL_FLASH_CODE void build_tables(void) { ... }
+// Code is optimized for speed, which can make it several times larger. For functions that stay
+// in RAM but are not critical:
+//   ACCEL_SMALL void draw_score(void) { ... }
 #ifdef PICO_ON_DEVICE
+#define ACCEL_SMALL            __attribute__((noinline, optimize("Os")))
 #define ACCEL_FLASH_DATA(name) __attribute__((section(".flashdata." #name))) name
 #define ACCEL_FLASH_CODE       __attribute__((noinline, section(".flashdata.accel_code")))
 #else
+#define ACCEL_SMALL
 #define ACCEL_FLASH_DATA(name) name
 #define ACCEL_FLASH_CODE
+#endif
+
+// "tools/accel bench" adds up the time since the previous mark, or since render() started,
+// under this name (a literal, up to 24 different ones). Everywhere else it is nothing.
+#ifdef ACCEL_BENCH
+void accel_mark(const char *name);
+#define ACCEL_MARK(name) accel_mark(name)
+#else
+#define ACCEL_MARK(name) ((void)0)
 #endif
 
 typedef struct {

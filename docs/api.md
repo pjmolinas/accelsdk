@@ -5,7 +5,9 @@
 | [`accel.h`](../core/accel.h) | The game interface and the protocol |
 | [`accel_gfx.h`](../lib/accel_gfx.h) | Video modes, colors and drawing |
 | [`accel_pad.h`](../lib/accel_pad.h) | Joysticks, console keys and fixed time step |
-| [`accel_snd.h`](../lib/accel_snd.h) | Notes, effects and POKEY registers |
+| [`accel_snd.h`](../lib/accel_snd.h) | Notes, effects, sampled sound and POKEY registers |
+| [`accel_math.h`](../lib/accel_math.h) | Sines, angles, square root and random numbers, without floats |
+| [`accel_save.h`](../lib/accel_save.h) | Records and saved games that survive power off |
 
 ## The game
 
@@ -65,6 +67,32 @@ by clearing and setting them again.
   are written while the row is already being shown, so part of that row keeps the old color. That
   is harmless if the row does not use them there.
 
+### A sharp panel under the view
+
+`gfx_panel(rows, colors)` shows the last `rows` rows of a GR.10 image in mode E: 160 pixels across
+and four colors of their own. Use it for a score panel with small text under a colorful view.
+
+```c
+static const uint8_t panel[4] = { 0x00, 0x0E, 0x28, 0x44 };
+gfx_panel(24, panel);                                  // once, after gfx_mode
+...
+gfx_rect(0, 160, GFX_W, 24, 0);                        // in render: rows 160-183
+gfx_text_ex(4, 166, "SCORE 1200", 1, 1, 2);            // one column per font pixel
+```
+
+In those rows the values are 0 to 3, one per column, and `gfx_remap` does not apply. A blank line
+separates both parts. Sprites keep the width they have in GR.10. 0 rows turns the panel off.
+
+### A line of text under the image
+
+`gfx_caption(text, background, brightness)` shows up to 40 characters, centered, in the Atari's own
+character set: twice as fine as mode E and with lowercase. It is meant for dialogue and hints. It
+stays until you change it, and `NULL` removes it. The image moves up 9 lines while it is there.
+`shot` draws it with a stand-in font, because the real one belongs to the Atari's ROM.
+
+**Color splits are not shown while there is a panel, a caption or sampled sound.** They come back
+when the last of them is turned off. `gfx_mode` turns off the panel and the caption.
+
 ### Drawing
 
 | Function | |
@@ -76,6 +104,10 @@ by clearing and setting them again.
 | `gfx_poly(points, n, c)` | Filled convex polygon of 3 to 16 vertices, in either direction |
 | `gfx_poly_q8(points, n, c)` | Same, with coordinates in 1/256 of a pixel, for smooth motion |
 | `gfx_clip(x, y, w, h)`, `gfx_clip_reset()` | Limits everything above except `gfx_clear` |
+
+`gfx_mix(second, level)` mixes a second color into rectangles and polygons, in eighths: 0 is off, 4
+is half and half. It gives you shades between two colors of the palette. It stays on until you change it, and
+text and sprites ignore it. The pattern is fixed to the screen, so moving shapes do not shimmer.
 
 Everything can be partly or completely off the screen. Shapes that share an edge neither overlap
 nor leave gaps.
@@ -107,7 +139,7 @@ and 2 in mode E. Leave it out to use all the vertical detail.
 | `gfx_text_ex(x, y, s, c, sx, sy)` | Any size: columns and rows per font pixel (3 x 5 font) |
 | `gfx_text_width(s, sx)` | Width in columns. `gfx_text` uses `sx` = 2 |
 
-The font has letters (always uppercase), digits, space and `! ' - . / : < >`. Any other character
+The font has letters (always uppercase), digits, space and `! & ' + , - . / : < >`. Any other character
 is left blank.
 
 ## Input
@@ -133,7 +165,9 @@ POKEY has four channels, 0 to 3.
 | Function | |
 |---|---|
 | `snd_note(channel, note, volume, frames)` | A pure tone that fades out. `NOTE_C3` to `NOTE_B6`, sharps with S: `NOTE_FS4` |
+| `snd_bass(channel, note, volume, frames)` | A buzzing tone two octaves lower: `NOTE_C1` to `NOTE_B2` |
 | `snd_fx(channel, &fx)` | An effect, see below |
+| `snd_play(channel, &fx, priority)` | An effect that does not interrupt one with a higher priority. Returns 1 if it plays |
 | `snd_tick()` | Advances everything that is playing. Once per 1/60 s |
 | `snd_present(win)` | Sends the registers. After `gfx_present` |
 | `snd_busy(channel)` | Whether something is still playing |
@@ -151,6 +185,58 @@ volume fades evenly from `volume` to silence in `frames` ticks. `shape` is `SND_
 POKEY's divider has 8 bits, so high notes are only approximate: up to a third of a semitone off
 at `NOTE_C6`, and more above it.
 
+### Sampled sound
+
+Recorded voices and effects, up to four at once, on channel 3: 4 bits at 7850 Hz.
+
+```sh
+tools/accel sound shot.wav scream.wav -o my_game/sounds.h
+```
+
+```c
+#include "sounds.h"
+snd_samples(1);                      // once: channel 3 now belongs to the samples
+snd_sample(0, &scream, 16);          // voice 0-3, volume 0-16
+```
+
+- `snd_sample_busy(voice)` tells whether it is still playing. `snd_samples(0)` gives the channel back.
+- `snd_present` mixes one frame of sound, so a frame that takes too long repeats a piece of it.
+- About an eighth of the samples fall in the vertical blank and are not heard: a slight 60 Hz buzz
+  remains in sustained tones.
+- One second takes about 4 KB, in flash. Color splits are not shown while samples are on.
+
+## Math
+
+Angles have 65,536 units per turn, so they wrap around by themselves.
+
+| Function | |
+|---|---|
+| `math_sin(angle)`, `math_cos(angle)` | From -16384 to 16384 (`MATH_ONE`) |
+| `math_atan2(y, x)` | Angle of a direction |
+| `math_turn(from, to)` | Shortest way between two angles, with sign |
+| `math_sqrt(v)` | Integer square root |
+| `math_random()`, `math_range(low, high)`, `math_seed(seed)` | Random numbers. The same seed gives the same sequence |
+
+The sine is interpolated. With a plain table a slow camera turns in visible steps.
+
+## Saving
+
+16 slots of up to 4,084 bytes stay in the cartridge when the power goes off, also after you
+install a new version of the game.
+
+| Function | |
+|---|---|
+| `save_write(slot, &data, size)` | 1 if it was written and verified |
+| `save_read(slot, &data, size)` | 1 if the slot has valid data of exactly that size |
+| `save_erase(slot)` | Empties it |
+
+- Start your data with a number of your own. All the games you install on the cartridge share the slots.
+- Writing takes some 50 ms, during which the last picture stays on the screen. Do it when something ends,
+  never on every frame. Writing the same data again does nothing.
+- The slots take the last 64 KB of the first megabyte. If the firmware reaches them, `save_write` returns 0.
+- On the PC they last until the program ends.
+- **Not tried yet on a real cartridge**, only on a simulated RP2040.
+
 ## Keeping things in flash
 
 The whole program is copied to RAM at power-up because it runs faster there. Large tables, or code
@@ -160,3 +246,6 @@ that only runs at the start, can stay in flash:
 static const uint8_t ACCEL_FLASH_DATA(level_map)[8192] = { ... };
 ACCEL_FLASH_CODE static void build_tables(void) { ... }
 ```
+
+`ACCEL_SMALL` keeps a function in RAM but compiles it for size, not for speed. See
+[Memory](performance.md#memory).

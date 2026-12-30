@@ -60,6 +60,7 @@ int main(int argc, char **argv) {
         wav_header();
     }
 
+    preview_font = libatari800_get_main_memory_ptr() + 0xE000;
     long compared = 0, different = 0, pixels = 0, first_swaps = 0;
     int boot = -1, failed = 0;
     for (int n = 0; n < frames + (boot < 0 ? 600 : boot); n++) {
@@ -92,7 +93,7 @@ int main(int argc, char **argv) {
             int bad_line = 0, bad_x = 0;
             for (int l = 0; l < PREVIEW_LINES; l++)
                 for (int x = 0; x < 2 * PREVIEW_W; x++)
-                    if (s[SCREEN_ROW(l + 8) * 384 + SCREEN_COL + x] != ideal[l][x / 2] && bad++ == 0) { bad_line = l + 8; bad_x = x / 2; }
+                    if (s[SCREEN_ROW(l + 8) * 384 + SCREEN_COL + x] != preview_pixel(ideal, l, x) && bad++ == 0) { bad_line = l + 8; bad_x = x / 2; }
             compared++;
             if (bad) {
                 pixels += bad;
