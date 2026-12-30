@@ -10,9 +10,9 @@ you can build at home. This SDK is a separate project with its own firmware.
 To see how far the hardware can go, look at [REDLINE](#made-with-accel-redline), a polygon racing
 game built on the same protocol.
 
-| ![Hello](docs/img/hello.png) | ![Catch](docs/img/catch.png) | ![Video](docs/img/video.png) | ![Accelerando](docs/img/accelerando.png) |
+| ![Hello](docs/img/hello.png) | ![Catch](docs/img/catch.png) | ![Video](docs/img/video.png) | [![Video of Accelerando](docs/img/accelerando.png)](https://youtu.be/wjYhWneF7H0) |
 |---|---|---|---|
-| [`hello`](examples/hello/main.c): the template | [`catch`](examples/catch/main.c): the tutorial game | [`video`](examples/video/main.c): a movie player | [`accelerando`](examples/accelerando/main.c): a demo with ten effects and music |
+| [`hello`](examples/hello/main.c): the template | [`catch`](examples/catch/main.c): the tutorial game | [`video`](examples/video/main.c): a movie player | [`accelerando`](examples/accelerando/main.c): a demo with ten effects and music. [Watch the video](https://youtu.be/wjYhWneF7H0) |
 
 These three games are also built with the SDK. Their source is not in this repository. Click a
 picture to watch the game on YouTube:

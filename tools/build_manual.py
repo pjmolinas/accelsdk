@@ -65,6 +65,7 @@ def label_cells(m):
     return re.sub(r'<tr[^>]*>.*?</tr>', row, m[0], flags=re.S)
 
 
+DEMO = ('accelerando', 'ACCELERANDO', 'Ten effects and a synthesizer, computed live on the Pico', 'https://youtu.be/wjYhWneF7H0')
 GAMES = [('rough_tide', 'Rough Tide', 'A 3D fighting game with eight fighters and one button', 'https://youtu.be/XJDuIPFzxPw'),
          ('pridegrave', 'Pridegrave', 'A third-person hack and slash in a gothic city', 'https://youtu.be/Hsa_EI3XFKc')]
 
@@ -94,7 +95,9 @@ def section_html(ident, title, source):
     if ident == 'overview':
         shots = [('hello', 'The template for new games'), ('catch', 'The game of the tutorial'), ('sky_clash', 'Polygon fighters for one or two players'),
                  ('video', 'A movie player: 4 grays, 30 pictures per second')]
-        games = ('<h3 id="overview-games">Games made with the SDK</h3><p>Their source is not in the repository. The videos are on YouTube.</p>'
+        games = ('<h3 id="overview-demo">Graphics demo</h3><p>What the hardware can do, in three minutes. The source is in <code>examples/accelerando</code>.</p>'
+                 '<div class="shots">' + figure(*DEMO) + '</div>'
+                 '<h3 id="overview-games">Games made with the SDK</h3><p>Their source is not in the repository. The videos are on YouTube.</p>'
                  '<div class="shots">' + ''.join(figure(*g) for g in GAMES) + '</div>')
         out = '<div class="shots">' + ''.join(figure(n, n, t) for n, t in shots) + '</div>' + games + out
     return out
