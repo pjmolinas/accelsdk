@@ -66,8 +66,7 @@ def label_cells(m):
 
 
 GAMES = [('rough_tide', 'Rough Tide', 'A 3D fighting game with eight fighters and one button', 'https://youtu.be/XJDuIPFzxPw'),
-         ('pridegrave', 'Pridegrave', 'A third-person hack and slash in a gothic city', 'https://youtu.be/Hsa_EI3XFKc'),
-         ('accel_doom', 'Accel Doom', 'The first episode of Doom, all nine levels', 'https://youtu.be/XucJN8amfVY')]
+         ('pridegrave', 'Pridegrave', 'A third-person hack and slash in a gothic city', 'https://youtu.be/Hsa_EI3XFKc')]
 
 
 def figure(image, name, text, video=None):
@@ -83,7 +82,7 @@ def section_html(ident, title, source):
     text = (SDK / source).read_text()
     if ident == 'overview':                                # the page already has its own title and index
         parts = {h: b for h, b in re.findall(r'^## (.*?)\n(.*?)(?=^## |\Z)', text, re.M | re.S)}
-        text = '\n'.join(f'## {h}\n{parts[h]}' for h in ('What you get', 'Status', 'License'))
+        text = '\n'.join(f'## {h}\n{parts[h]}' for h in ('What you get', 'Status', 'Disclaimer', 'License'))
     else:
         text = re.sub(r'\A# .*\n', '', text)
     out = subprocess.run(['pandoc', '-f', 'gfm', '-t', 'html', '--no-highlight', '--wrap=preserve', f'--id-prefix={ident}-',
@@ -96,9 +95,7 @@ def section_html(ident, title, source):
         shots = [('hello', 'The template for new games'), ('catch', 'The game of the tutorial'), ('sky_clash', 'Polygon fighters for one or two players'),
                  ('video', 'A movie player: 4 grays, 30 pictures per second')]
         games = ('<h3 id="overview-games">Games made with the SDK</h3><p>Their source is not in the repository. The videos are on YouTube.</p>'
-                 '<div class="shots">' + ''.join(figure(*g) for g in GAMES) + '</div>'
-                 '<p>Accel Doom uses maps, graphics, sounds and music from the shareware version of Doom. They belong to their '
-                 'authors, and the MIT license of this SDK does not cover them, including the screenshot above.</p>')
+                 '<div class="shots">' + ''.join(figure(*g) for g in GAMES) + '</div>')
         out = '<div class="shots">' + ''.join(figure(n, n, t) for n, t in shots) + '</div>' + games + out
     return out
 

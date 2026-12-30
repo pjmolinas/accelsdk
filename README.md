@@ -91,9 +91,24 @@ do as REDLINE does and [write the window yourself](docs/protocol.md#example-with
 This is an early version: the API can still change. Only NTSC machines and the
 [A8PicoCart](https://github.com/robinhedwards/A8PicoCart) are supported.
 
-Rough Tide, Pridegrave and Accel Doom, all built with the SDK, run on a real 800XL. The examples in
-this repository and the newest parts of the library, such as saved games, have only been tested in
+The games made with the SDK that are shown above run on a real 800XL. The examples in this
+repository and the newest parts of the library, such as saved games, have only been tested in
 emulation so far.
+
+## Disclaimer
+
+Everything here is experimental: the SDK, its tools, the examples, the firmware you build with it
+and this documentation. It is provided "as is", without warranty of any kind. You use it at your own
+risk.
+
+To the extent permitted by law, the author is not liable for errors in the design, the code or the
+documentation, for faulty implementations or assemblies, or for any damage that results from using
+them, including damage to your Atari, cartridge, Pico, other equipment or data. Check your hardware
+and your wiring before you power it on.
+
+This is an independent project. It is not affiliated with, sponsored or endorsed by Atari. Atari and
+the names of its computers are trademarks of their respective owners, and are used here only to say
+which machines the SDK works with.
 
 ## License
 
