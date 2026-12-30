@@ -91,7 +91,8 @@ do as REDLINE does and [write the window yourself](docs/protocol.md#example-with
 This is an early version: the API can still change. Only NTSC machines and the
 [A8PicoCart](https://github.com/robinhedwards/A8PicoCart) are supported.
 
-The BIOS and the bus loop have run on a real 800XL. The SDK's own builds have only been tested in
+Rough Tide, Pridegrave and Accel Doom, all built with the SDK, run on a real 800XL. The examples in
+this repository and the newest parts of the library, such as saved games, have only been tested in
 emulation so far.
 
 ## License
